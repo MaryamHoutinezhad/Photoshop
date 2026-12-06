@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>فلش‌کارت آموزشی: مفاهیم افکت نئون در فتوشاپ</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e8eaf6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 60px;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 760px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== سربرگ ===== */
+        .app-header {
+            text-align: center;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .app-header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00e5ff, #7c4dff, #ff4dd2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            text-shadow: 0 0 30px rgba(124, 77, 255, 0.3);
+        }
+
+        .app-header .teacher {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #b0b8d4;
+            background: rgba(255, 255, 255, 0.05);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(124, 77, 255, 0.3);
+        }
+
+        .app-header .teacher strong {
+            color: #00e5ff;
+        }
+
+        /* ===== کنترل سرعت صدا ===== */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(124, 77, 255, 0.25);
+            border-radius: 16px;
+            padding: 10px 20px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .speed-control label {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: #c5cbe0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .speed-control input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 170px;
+            height: 6px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #7c4dff, #00e5ff);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .speed-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #7c4dff;
+            box-shadow: 0 0 12px rgba(124, 77, 255, 0.6);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .speed-control input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .speed-control input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #7c4dff;
+            box-shadow: 0 0 12px rgba(124, 77, 255, 0.6);
+            cursor: pointer;
+        }
+
+        .speed-value {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #00e5ff;
+            min-width: 50px;
+            text-align: center;
+            background: rgba(0, 229, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 10px;
+        }
+
+        /* ===== شمارنده کارت ===== */
+        .card-counter {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #b0b8d4;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 22px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-counter span {
+            color: #00e5ff;
+            font-size: 1.05rem;
+        }
+
+        /* ===== صحنه فلش‌کارت ===== */
+        .flashcard-scene {
+            perspective: 1600px;
+            width: 100%;
+            max-width: 520px;
+            height: 430px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            cursor: pointer;
+            border-radius: 24px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            /* اصلاح: مخفی کردن پشت کارت */
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 26px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            overflow: hidden;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(145deg, #1e1b4b 0%, #2d2a5e 100%);
+            border: 1px solid rgba(124, 77, 255, 0.4);
+            /* اصلاح z-index برای جلوگیری از تداخل */
+            z-index: 2;
+        }
+
+        .flashcard-front::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -40%;
+            width: 180%;
+            height: 180%;
+            background: radial-gradient(circle at 30% 30%, rgba(124, 77, 255, 0.25), transparent 60%);
+            pointer-events: none;
+        }
+
+        .flashcard-back {
+            /* اصلاح: پس‌زمینه کاملاً مات برای جلوگیری از دیده شدن متن برعکس */
+            background: #152238; 
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            transform: rotateY(180deg);
+            /* اصلاح z-index */
+            z-index: 1;
+        }
+
+        .flashcard-back::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -40%;
+            width: 180%;
+            height: 180%;
+            background: radial-gradient(circle at 70% 70%, rgba(0, 229, 255, 0.15), transparent 60%);
+            pointer-events: none;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: rgba(124, 77, 255, 0.25);
+            color: #c5b3ff;
+            border: 1px solid rgba(124, 77, 255, 0.4);
+            z-index: 2;
+        }
+
+        .flashcard-back .card-badge {
+            background: rgba(0, 229, 255, 0.15);
+            color: #7ff0ff;
+            border-color: rgba(0, 229, 255, 0.4);
+        }
+
+        /* محتوای کارت جلو */
+        .concept-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 30px rgba(124, 77, 255, 0.5);
+            line-height: 1.5;
+        }
+
+        .concept-subtitle {
+            font-size: 0.9rem;
+            color: #9f8fef;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            line-height: 1.7;
+        }
+
+        .card-hint {
+            font-size: 0.8rem;
+            color: #8b91b0;
+            position: relative;
+            z-index: 1;
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        /* محتوای کارت پشت */
+        .answer-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #00e5ff;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+            line-height: 1.5;
+        }
+
+        .answer-text {
+            font-size: 0.92rem;
+            color: #c5d4e0;
+            line-height: 2;
+            position: relative;
+            z-index: 1;
+            padding: 0 6px;
+            text-align: justify;
+            text-align-last: center;
+        }
+
+        .answer-text ul {
+            text-align: right;
+            padding-right: 18px;
+            margin: 8px 0;
+        }
+
+        .answer-text li {
+            margin-bottom: 6px;
+            line-height: 1.9;
+        }
+
+        /* کلمه انگلیسی قابل تلفظ */
+        .en-word {
+            display: inline-block;
+            direction: ltr;
+            font-family: 'Segoe UI', 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            color: #ff4dd2;
+            background: rgba(255, 77, 210, 0.12);
+            padding: 1px 10px;
+            border-radius: 8px;
+            border: 1px dashed rgba(255, 77, 210, 0.5);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            margin: 0 2px;
+            text-decoration: underline dotted rgba(255, 77, 210, 0.6);
+            text-underline-offset: 4px;
+        }
+
+        .en-word:hover {
+            background: rgba(255, 77, 210, 0.25);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 77, 210, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .en-word:active {
+            transform: scale(0.96);
+        }
+
+        .en-word::after {
+            content: '🔊';
+            font-size: 0.7em;
+            margin-right: 4px;
+            opacity: 0.7;
+        }
+
+        /* ===== دکمه‌های ناوبری ===== */
+        .nav-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .btn-nav {
+            font-family: 'Vazirmatn', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 26px;
+            border-radius: 16px;
+            border: 2px solid rgba(124, 77, 255, 0.4);
+            background: rgba(124, 77, 255, 0.12);
+            color: #d0c8ff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            backdrop-filter: blur(6px);
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: rgba(124, 77, 255, 0.25);
+            border-color: rgba(124, 77, 255, 0.7);
+            box-shadow: 0 0 25px rgba(124, 77, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-nav:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-flip {
+            background: rgba(0, 229, 255, 0.12);
+            border-color: rgba(0, 229, 255, 0.4);
+            color: #7ff0ff;
+        }
+
+        .btn-flip:hover:not(:disabled) {
+            background: rgba(0, 229, 255, 0.22);
+            border-color: rgba(0, 229, 255, 0.7);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.25);
+        }
+
+        /* ===== پیام تشویقی ===== */
+        .celebration-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 8, 30, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+            padding: 20px;
+        }
+
+        .celebration-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .celebration-card {
+            background: linear-gradient(145deg, #1e1b4b, #2d2a5e);
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            border-radius: 28px;
+            padding: 38px 30px;
+            text-align: center;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 0 60px rgba(124, 77, 255, 0.4);
+            transform: scale(0.8);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .celebration-overlay.show .celebration-card {
+            transform: scale(1);
+        }
+
+        .celebration-card .celebration-emoji {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            display: block;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-12px); }
+        }
+
+        .celebration-card h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #00e5ff;
+            margin-bottom: 12px;
+            text-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+        }
+
+        .celebration-card p {
+            font-size: 0.98rem;
+            color: #c5cbe0;
+            line-height: 1.9;
+            margin-bottom: 22px;
+        }
+
+        .celebration-card .student-highlight {
+            color: #ff4dd2;
+            font-weight: 800;
+        }
+
+        .btn-restart {
+            font-family: 'Vazirmatn', sans-serif;
+            padding: 12px 36px;
+            border-radius: 16px;
+            border: 2px solid rgba(0, 229, 255, 0.6);
+            background: linear-gradient(135deg, #7c4dff, #00e5ff);
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-restart:hover {
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* ===== نام دانش‌آموز ===== */
+        .student-name-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(124, 77, 255, 0.25);
+            border-radius: 16px;
+            padding: 10px 18px;
+            margin-bottom: 16px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .student-name-box label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #b0b8d4;
+        }
+
+        .student-name-box input {
+            font-family: 'Vazirmatn', sans-serif;
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(124, 77, 255, 0.3);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 0.92rem;
+            width: 220px;
+            max-width: 100%;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .student-name-box input:focus {
+            border-color: #00e5ff;
+            box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+        }
+
+        .student-name-box input::placeholder {
+            color: #6a7090;
+        }
+
+        /* ===== واکنش‌گرایی ===== */
+        @media (max-width: 560px) {
+            .app-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .flashcard-scene {
+                height: 460px;
+            }
+
+            .concept-title {
+                font-size: 1.2rem;
+            }
+
+            .answer-title {
+                font-size: 1rem;
+            }
+
+            .answer-text {
+                font-size: 0.85rem;
+                line-height: 1.9;
+            }
+
+            .btn-nav {
+                padding: 10px 16px;
+                font-size: 0.83rem;
+            }
+
+            .speed-control input[type="range"] {
+                width: 120px;
+            }
+
+            .celebration-card {
+                padding: 28px 20px;
+            }
+
+            .celebration-card h2 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <header class="app-header">
+            <h1>💡 فلش‌کارت مفاهیم افکت نئون در فتوشاپ</h1>
+            <div class="teacher">مدرس و طراح آموزشی: <strong>دکتر مریم هوتی‌نژاد</strong></div>
+        </header>
+
+        <div class="student-name-box">
+            <label for="studentName">👤 نام دانش‌آموز:</label>
+            <input type="text" id="studentName" placeholder="نام خود را وارد کنید" />
+        </div>
+
+        <div class="speed-control">
+            <label for="speedRange">🔊 سرعت پخش صدا:</label>
+            <input type="range" id="speedRange" min="0.5" max="1.5" step="0.1" value="0.85" />
+            <span class="speed-value" id="speedValue">۰.۸۵×</span>
+        </div>
+
+        <div class="card-counter">
+            کارت <span id="currentCardNum">۱</span> از <span id="totalCardsNum">۶</span>
+        </div>
+
+        <div class="flashcard-scene">
+            <div class="flashcard" id="flashcard">
+                <!-- روی کارت -->
+                <div class="flashcard-face flashcard-front">
+                    <span class="card-badge">مفهوم</span>
+                    <div class="concept-title" id="conceptTitle"></div>
+                    <div class="concept-subtitle" id="conceptSubtitle"></div>
+                    <div class="card-hint">برای دیدن پاسخ، روی کارت کلیک کنید</div>
+                </div>
+                <!-- پشت کارت -->
+                <div class="flashcard-face flashcard-back">
+                    <span class="card-badge">پاسخ و توضیح</span>
+                    <div class="answer-title" id="answerTitle"></div>
+                    <div class="answer-text" id="answerText"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="btn-nav" id="prevBtn" disabled>◀ کارت قبلی</button>
+            <button class="btn-nav btn-flip" id="flipBtn">🔄 برگرداندن کارت</button>
+            <button class="btn-nav" id="nextBtn">کارت بعدی ▶</button>
+        </div>
+
+    </div>
+
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="celebration-card">
+            <span class="celebration-emoji">🎉</span>
+            <h2>آفرین!</h2>
+            <p>تو تمام مفاهیم افکت نئون را مرور کردی، <span class="student-highlight" id="celebrationName">دانش‌آموز عزیز</span>! 🌟<br>حالا آماده‌ای خودت یک افکت نئون خیره‌کننده بسازی!</p>
+            <button class="btn-restart" id="restartBtn">🔄 شروع دوباره</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== داده‌های کارت‌ها (مفاهیم درسی به فارسی) =====
+            const cardsData = [
+                {
+                    concept: 'آماده‌سازی سند و پس‌زمینه',
+                    subtitle: 'اولین قدم برای افکت نئون',
+                    answerTitle: 'چرا پس‌زمینه تیره لازم است؟',
+                    answerHtml: 'برای اینکه نور نئون به خوبی دیده شود، به یک پس‌زمینه <b>تیره</b> (مشکی یا سرمه‌ای) نیاز داریم. سند جدید را با دستور <span class="en-word" data-say="File">File</span> &gt; <span class="en-word" data-say="New">New</span> (میانبر Ctrl+N) بساز و با ابزار <span class="en-word" data-say="Paint Bucket">Paint Bucket</span> (کلید G) پر کن. سپس با ابزار <span class="en-word" data-say="Type Tool">Type Tool</span> (کلید T) متن سفید بنویس.'
+                },
+                {
+                    concept: 'اسمارت آبجکت',
+                    subtitle: 'غیرمخرب کردن افکت‌ها',
+                    answerTitle: 'چرا متن را به اسمارت آبجکت تبدیل کنیم؟',
+                    answerHtml: 'برای اینکه افکت‌ها <b>غیرمخرب</b> باشند و بعداً راحت تغییرشان دهی، روی لایه متن راست‌کلیک کن و گزینه <span class="en-word" data-say="Convert to Smart Object">Convert to Smart Object</span> را بزن. بعداً می‌توانی با دوبار کلیک روی thumbnail لایه، متن را ویرایش کنی.'
+                },
+                {
+                    concept: 'درخشش داخلی',
+                    subtitle: 'نور داخل حروف',
+                    answerTitle: 'Inner Glow چه کاری انجام می‌دهد؟',
+                    answerHtml: 'افکت <span class="en-word" data-say="Inner Glow">Inner Glow</span> نور را از داخل حروف ساطع می‌کند. تنظیمات پیشنهادی: حالت <span class="en-word" data-say="Screen">Screen</span>، رنگ نئونی روشن، <span class="en-word" data-say="Opacity">Opacity</span> حدود ۷۵٪ و <span class="en-word" data-say="Size">Size</span> کم (۵ تا ۱۰ پیکسل).'
+                },
+                {
+                    concept: 'درخشش بیرونی',
+                    subtitle: 'مهم‌ترین بخش افکت نئون',
+                    answerTitle: 'Outer Glow چه نقشی دارد؟',
+                    answerHtml: 'افکت <span class="en-word" data-say="Outer Glow">Outer Glow</span> هاله نور اطراف متن را می‌سازد و مهم‌ترین بخش افکت نئون است. تنظیمات: حالت <span class="en-word" data-say="Screen">Screen</span>، <span class="en-word" data-say="Opacity">Opacity</span> ۱۰۰٪، <span class="en-word" data-say="Spread">Spread</span> ۵ تا ۱۰٪ و <span class="en-word" data-say="Size">Size</span> زیاد (۴۰ تا ۸۰ پیکسل). برای طبیعی‌تر شدن، آن را <b>دو بار</b> با اندازه‌های مختلف اعمال کن.'
+                },
+                {
+                    concept: 'پوشش رنگ',
+                    subtitle: 'رنگ دادن به خود حروف',
+                    answerTitle: 'Color Overlay چه کاربردی دارد؟',
+                    answerHtml: 'افکت <span class="en-word" data-say="Color Overlay">Color Overlay</span> باعث می‌شود خود حروف هم رنگ نئون بگیرند، نه فقط هاله‌شان. رنگ را کمی روشن‌تر از گلوی بیرونی انتخاب کن، حالت را <span class="en-word" data-say="Normal">Normal</span> و <span class="en-word" data-say="Opacity">Opacity</span> را ۱۰۰٪ بگذار.'
+                },
+                {
+                    concept: 'هاله نور اضافی',
+                    subtitle: 'واقعی‌تر شدن جلوه نئون',
+                    answerTitle: 'چگونه هاله نور پخش‌شده بسازیم؟',
+                    answerHtml: 'یک لایه جدید زیر متن بساز و با ابزار <span class="en-word" data-say="Brush Tool">Brush Tool</span> (کلید B) و یک براش نرم و بزرگ (<span class="en-word" data-say="Hardness">Hardness</span> صفر) با رنگ نئون، دور متن را کمی رنگ بزن. حالت لایه را روی <span class="en-word" data-say="Screen">Screen</span> یا <span class="en-word" data-say="Linear Dodge">Linear Dodge</span> بگذار تا هاله‌ی پخش‌شده ایجاد شود.'
+                }
+            ];
+
+            // ===== متغیرهای وضعیت =====
+            let currentIndex = 0;
+            let isFlipped = false;
+            let viewedCards = new Set();
+            let studentName = '';
+            let currentSpeed = 0.85;
+
+            const STORAGE_KEY_NAME = 'neonFlashcardStudentName';
+            const STORAGE_KEY_SPEED = 'neonFlashcardSpeed';
+
+            // ===== المان‌ها =====
+            const flashcard = document.getElementById('flashcard');
+            const conceptTitle = document.getElementById('conceptTitle');
+            const conceptSubtitle = document.getElementById('conceptSubtitle');
+            const answerTitle = document.getElementById('answerTitle');
+            const answerText = document.getElementById('answerText');
+            const currentCardNum = document.getElementById('currentCardNum');
+            const totalCardsNum = document.getElementById('totalCardsNum');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const flipBtn = document.getElementById('flipBtn');
+            const speedRange = document.getElementById('speedRange');
+            const speedValue = document.getElementById('speedValue');
+            const celebrationOverlay = document.getElementById('celebrationOverlay');
+            const celebrationName = document.getElementById('celebrationName');
+            const restartBtn = document.getElementById('restartBtn');
+            const studentNameInput = document.getElementById('studentName');
+
+            // ===== تبدیل اعداد به فارسی =====
+            function toPersianNumber(num) {
+                const persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+                return String(num).replace(/\d/g, function(d) { return persianDigits[parseInt(d, 10)]; });
+            }
+
+            // ===== ذخیره و بازیابی =====
+            function saveName() {
+                try {
+                    if (studentName) localStorage.setItem(STORAGE_KEY_NAME, studentName);
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function loadName() {
+                try {
+                    return localStorage.getItem(STORAGE_KEY_NAME) || '';
+                } catch (e) { return ''; }
+            }
+
+            function saveSpeed() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_SPEED, String(currentSpeed));
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function loadSpeed() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY_SPEED);
+                    if (raw) {
+                        const val = parseFloat(raw);
+                        if (val >= 0.5 && val <= 1.5) return val;
+                    }
+                } catch (e) { /* بی‌صدا */ }
+                return 0.85;
+            }
+
+            // ===== به‌روزرسانی کارت =====
+            function updateCard() {
+                const card = cardsData[currentIndex];
+                conceptTitle.textContent = card.concept;
+                conceptSubtitle.textContent = card.subtitle;
+                answerTitle.textContent = card.answerTitle;
+                answerText.innerHTML = card.answerHtml;
+
+                currentCardNum.textContent = toPersianNumber(currentIndex + 1);
+                totalCardsNum.textContent = toPersianNumber(cardsData.length);
+
+                isFlipped = false;
+                flashcard.classList.remove('flipped');
+
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === cardsData.length - 1;
+
+                viewedCards.add(currentIndex);
+                checkCompletion();
+            }
+
+            // ===== برگرداندن کارت =====
+            function flipCard() {
+                isFlipped = !isFlipped;
+                flashcard.classList.toggle('flipped', isFlipped);
+                viewedCards.add(currentIndex);
+            }
+
+            // ===== پخش تلفظ کلمه انگلیسی =====
+            function speakEnglishWord(text) {
+                if (!('speechSynthesis' in window)) {
+                    alert('مرورگر شما از پخش صدا پشتیبانی نمی‌کند. لطفاً از مرورگر به‌روزتری استفاده کنید.');
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = currentSpeed;
+                utterance.pitch = 0.8; // صدای بم‌تر (گوینده آقا)
+
+                // تلاش برای انتخاب صدای مردانه
+                const voices = window.speechSynthesis.getVoices();
+                const maleVoice = voices.find(function(v) {
+                    return v.lang.startsWith('en') && (
+                        v.name.toLowerCase().includes('male') ||
+                        v.name.toLowerCase().includes('david') ||
+                        v.name.toLowerCase().includes('james') ||
+                        v.name.toLowerCase().includes('daniel') ||
+                        v.name.toLowerCase().includes('alex') ||
+                        v.name.toLowerCase().includes('fred') ||
+                        v.name.toLowerCase().includes('mark')
+                    );
+                });
+
+                if (maleVoice) {
+                    utterance.voice = maleVoice;
+                } else {
+                    const enVoice = voices.find(function(v) {
+                        return v.lang.startsWith('en');
+                    });
+                    if (enVoice) utterance.voice = enVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // ===== بررسی تکمیل =====
+            function checkCompletion() {
+                if (viewedCards.size >= cardsData.length && !celebrationOverlay.classList.contains('show')) {
+                    setTimeout(function() {
+                        showCelebration();
+                    }, 600);
+                }
+            }
+
+            // ===== نمایش جشن =====
+            function showCelebration() {
+                if (studentName) {
+                    celebrationName.textContent = studentName;
+                } else {
+                    celebrationName.textContent = 'دانش‌آموز عزیز';
+                }
+                celebrationOverlay.classList.add('show');
+                launchConfetti();
+            }
+
+            // ===== افکت جشن =====
+            function launchConfetti() {
+                if (typeof confetti !== 'function') return;
+
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#7c4dff', '#00e5ff', '#ff4dd2', '#ffffff', '#ffd700']
+                });
+
+                setTimeout(function() {
+                    confetti({
+                        particleCount: 60,
+                        angle: 60,
+                        spread: 60,
+                        origin: { x: 0, y: 0.7 },
+                        colors: ['#7c4dff', '#00e5ff', '#ff4dd2']
+                    });
+                }, 200);
+
+                setTimeout(function() {
+                    confetti({
+                        particleCount: 60,
+                        angle: 120,
+                        spread: 60,
+                        origin: { x: 1, y: 0.7 },
+                        colors: ['#7c4dff', '#00e5ff', '#ff4dd2']
+                    });
+                }, 400);
+
+                let count = 0;
+                const interval = setInterval(function() {
+                    count++;
+                    if (count > 6) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    confetti({
+                        particleCount: 30,
+                        spread: 100,
+                        origin: { y: 0.3, x: Math.random() },
+                        colors: ['#7c4dff', '#00e5ff', '#ff4dd2', '#ffffff']
+                    });
+                }, 500);
+            }
+
+            // ===== ریست =====
+            function resetAll() {
+                currentIndex = 0;
+                viewedCards.clear();
+                celebrationOverlay.classList.remove('show');
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                updateCard();
+            }
+
+            // ===== رویدادها =====
+
+            // کلیک روی کارت
+            flashcard.addEventListener('click', function(e) {
+                if (e.target.closest('.en-word')) return;
+                flipCard();
+            });
+
+            // کلیک روی کلمه انگلیسی (تلفظ) — با event delegation
+            answerText.addEventListener('click', function(e) {
+                const target = e.target.closest('.en-word');
+                if (target) {
+                    e.stopPropagation();
+                    const word = target.getAttribute('data-say') || target.textContent;
+                    speakEnglishWord(word);
+                }
+            });
+
+            // دکمه برگرداندن
+            flipBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                flipCard();
+            });
+
+            // دکمه قبلی
+            prevBtn.addEventListener('click', function() {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    updateCard();
+                }
+            });
+
+            // دکمه بعدی
+            nextBtn.addEventListener('click', function() {
+                if (currentIndex < cardsData.length - 1) {
+                    currentIndex++;
+                    updateCard();
+                }
+            });
+
+            // تغییر سرعت
+            speedRange.addEventListener('input', function() {
+                currentSpeed = parseFloat(this.value);
+                speedValue.textContent = toPersianNumber(currentSpeed.toFixed(2).replace(/0$/, '')) + '×';
+                saveSpeed();
+            });
+
+            // نام دانش‌آموز
+            studentNameInput.addEventListener('input', function() {
+                studentName = this.value.trim();
+                saveName();
+            });
+
+            // ریست
+            restartBtn.addEventListener('click', resetAll);
+
+            // بارگذاری صداها
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = function() { /* بارگذاری صداها */ };
+                window.speechSynthesis.getVoices();
+            }
+
+            // ===== مقداردهی اولیه =====
+            function init() {
+                studentName = loadName();
+                if (studentName) {
+                    studentNameInput.value = studentName;
+                }
+
+                currentSpeed = loadSpeed();
+                speedRange.value = currentSpeed;
+                const displaySpeed = currentSpeed.toFixed(2).replace(/0$/, '');
+                speedValue.textContent = toPersianNumber(displaySpeed) + '×';
+
+                totalCardsNum.textContent = toPersianNumber(cardsData.length);
+                updateCard();
+            }
+
+            init();
+
+        })();
+    </script>
+
+</body>
+</html>
