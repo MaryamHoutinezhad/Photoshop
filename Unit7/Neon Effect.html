@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>درسنامه تعاملی: افکت نئون روی متن در فتوشاپ</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+    <style>
+        /* ===== تنظیمات پایه و فونت ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #f4f7fc;
+            color: #1e2a3e;
+            line-height: 1.8;
+            padding: 20px 16px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lesson-container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* ===== نوار پیشرفت ===== */
+        .progress-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #ffffffdd;
+            backdrop-filter: blur(10px);
+            border-radius: 0 0 18px 18px;
+            padding: 12px 16px 10px;
+            box-shadow: 0 6px 18px rgba(0, 20, 50, 0.06);
+            margin-bottom: 28px;
+            transition: box-shadow 0.3s;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 12px;
+            background: #e2e9f3;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c4dff, #00e5ff, #7c4dff);
+            background-size: 200% 100%;
+            border-radius: 30px;
+            transition: width 0.45s ease;
+            animation: shimmer 2.4s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* ===== سربرگ ===== */
+        .lesson-header {
+            background: linear-gradient(135deg, #1e1e3a 0%, #2a1f4e 100%);
+            color: #fff;
+            border-radius: 24px;
+            padding: 28px 24px 24px;
+            text-align: center;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 32px rgba(80, 40, 200, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(124, 77, 255, 0.25), transparent 60%),
+                        radial-gradient(circle at 70% 80%, rgba(0, 229, 255, 0.15), transparent 50%);
+            pointer-events: none;
+        }
+
+        .lesson-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 18px rgba(124, 77, 255, 0.6);
+        }
+
+        .lesson-header .teacher {
+            font-size: 1.1rem;
+            font-weight: 500;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 12px;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .lesson-header .teacher strong {
+            color: #00e5ff;
+            font-weight: 700;
+        }
+
+        /* ===== نام دانش‌آموز ===== */
+        .student-name-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0, 20, 50, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .student-name-box label {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .student-name-box input {
+            font-family: 'Vazirmatn', sans-serif;
+            padding: 10px 18px;
+            border: 2px solid #d0dbea;
+            border-radius: 14px;
+            font-size: 1rem;
+            width: 260px;
+            max-width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .student-name-box input:focus {
+            border-color: #7c4dff;
+            box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.12);
+        }
+
+        .student-name-box button {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #7c4dff;
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .student-name-box button:hover {
+            background: #6a3de8;
+            transform: translateY(-1px);
+        }
+
+        .student-name-box button:active {
+            transform: scale(0.98);
+        }
+
+        /* ===== کارت ایستگاه‌ها ===== */
+        .station-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 26px 24px 22px;
+            margin-bottom: 26px;
+            box-shadow: 0 6px 22px rgba(0, 20, 50, 0.06);
+            border-right: 5px solid #7c4dff;
+            transition: box-shadow 0.3s, border-color 0.3s;
+            position: relative;
+        }
+
+        .station-card.completed {
+            border-right-color: #22c55e;
+            box-shadow: 0 6px 22px rgba(34, 197, 94, 0.12);
+        }
+
+        .station-card h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #1e1e3a;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .station-card h2 .station-num {
+            background: #7c4dff;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .station-card.completed h2 .station-num {
+            background: #22c55e;
+        }
+
+        .station-card p {
+            margin-bottom: 12px;
+            color: #2d3a4e;
+            font-size: 0.98rem;
+        }
+
+        .station-card ul,
+        .station-card ol {
+            padding-right: 22px;
+            margin-bottom: 14px;
+            color: #2d3a4e;
+            font-size: 0.97rem;
+        }
+
+        .station-card li {
+            margin-bottom: 6px;
+        }
+
+        .station-card li strong {
+            color: #1e1e3a;
+        }
+
+        /* ===== باکس نکته ===== */
+        .callout {
+            background: #f0edff;
+            border-right: 4px solid #7c4dff;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin: 16px 0 18px;
+            font-size: 0.95rem;
+            color: #3b2d6e;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .callout .icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            line-height: 1.4;
+        }
+
+        .callout.warning {
+            background: #fff7e6;
+            border-right-color: #f59e0b;
+            color: #7a4d00;
+        }
+
+        .callout.success {
+            background: #e9fbf0;
+            border-right-color: #22c55e;
+            color: #166534;
+        }
+
+        /* ===== دکمه فهمیدم ===== */
+        .btn-gotit {
+            font-family: 'Vazirmatn', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eef2f9;
+            color: #2c3e50;
+            border: 2px solid #d0dbea;
+            padding: 10px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 6px;
+        }
+
+        .btn-gotit:hover {
+            background: #e2e9f3;
+            border-color: #b0c0d8;
+        }
+
+        .btn-gotit.checked {
+            background: #e9fbf0;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        .btn-gotit .check-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #d0dbea;
+            color: #fff;
+            font-size: 0.85rem;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        .btn-gotit.checked .check-icon {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        /* ===== تصویر نئون ===== */
+        .neon-image-section {
+            text-align: center;
+            margin: 36px 0 24px;
+            position: relative;
+        }
+
+        .neon-image-box {
+            display: inline-block;
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(124, 77, 255, 0.3), 0 8px 30px rgba(0, 0, 0, 0.15);
+            background: #0a0a1a;
+            padding: 10px;
+        }
+
+        .neon-image-box svg {
+            display: block;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+        }
+
+        .neon-caption {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #7a8aa8;
+        }
+
+        /* ===== خودارزیابی ===== */
+        .self-assessment {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 30px 24px;
+            margin-top: 10px;
+            box-shadow: 0 6px 22px rgba(0, 20, 50, 0.06);
+        }
+
+        .self-assessment h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e1e3a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .self-assessment .subtitle {
+            color: #5a6a80;
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+        }
+
+        .question-item {
+            background: #f8fafd;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            border: 1px solid #e5ecf5;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .question-item p {
+            font-weight: 600;
+            font-size: 0.97rem;
+            color: #1e2a3e;
+            margin: 0;
+            flex: 1 1 260px;
+        }
+
+        .question-buttons {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-answer {
+            font-family: 'Vazirmatn', sans-serif;
+            padding: 8px 22px;
+            border-radius: 12px;
+            border: 2px solid #d0dbea;
+            background: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e50;
+        }
+
+        .btn-answer:hover {
+            background: #f0f4fa;
+        }
+
+        .btn-answer.selected-yes {
+            background: #22c55e;
+            border-color: #22c55e;
+            color: #fff;
+        }
+
+        .btn-answer.selected-no {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #fff;
+        }
+
+        .btn-answer:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* ===== بازخورد ===== */
+        .feedback-box {
+            margin-top: 22px;
+            padding: 20px 22px;
+            border-radius: 18px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.good {
+            background: #e9fbf0;
+            border: 2px solid #22c55e;
+            color: #166534;
+        }
+
+        .feedback-box.bad {
+            background: #fff5f5;
+            border: 2px solid #ef4444;
+            color: #7f1d1d;
+        }
+
+        .feedback-box.mixed {
+            background: #fff7e6;
+            border: 2px solid #f59e0b;
+            color: #7a4d00;
+        }
+
+        .feedback-box .emoji {
+            font-size: 1.5rem;
+            margin-left: 6px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-reset {
+            font-family: 'Vazirmatn', sans-serif;
+            background: transparent;
+            border: 2px solid #d0dbea;
+            color: #5a6a80;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #f0f4fa;
+        }
+
+        /* ===== واکنش‌گرایی ===== */
+        @media (max-width: 600px) {
+            .lesson-header h1 {
+                font-size: 1.4rem;
+            }
+
+            .station-card {
+                padding: 20px 16px;
+            }
+
+            .question-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .question-buttons {
+                justify-content: flex-start;
+            }
+
+            .student-name-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lesson-container">
+
+        <!-- ===== نوار پیشرفت ===== -->
+        <div class="progress-wrapper" id="progressWrapper">
+            <div class="progress-header">
+                <span>📘 پیشرفت درس</span>
+                <span id="progressPercent">۰٪</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- ===== سربرگ ===== -->
+        <header class="lesson-header">
+            <h1>✨ افکت نئون روی متن در فتوشاپ</h1>
+            <div class="teacher">مدرس: <strong>دکتر مریم هوتی‌نژاد</strong></div>
+        </header>
+
+        <!-- ===== نام دانش‌آموز ===== -->
+        <div class="student-name-box" id="nameBox">
+            <label for="studentName">👤 نام و نام خانوادگی دانش‌آموز:</label>
+            <input type="text" id="studentName" placeholder="مثلاً: سارا محمدی" />
+            <button id="saveNameBtn">ذخیره</button>
+        </div>
+
+        <!-- ===== ایستگاه ۱ ===== -->
+        <section class="station-card" data-station="1">
+            <h2>
+                <span class="station-num">۱</span>
+                آماده‌سازی سند و متن
+            </h2>
+            <p>اولین قدم، ساختن بوم مناسب برای افکت نئون است. پس‌زمینه‌ی تیره باعث می‌شود نور نئون بهتر دیده شود.</p>
+            <ul>
+                <li>از منوی <strong>File &gt; New</strong> (میانبر: <code>Ctrl+N</code>) یک سند جدید بساز.</li>
+                <li>برای پس‌زمینه، رنگ <strong>مشکی یا سرمه‌ای</strong> انتخاب کن (بعداً می‌توانی با ابزار Paint Bucket و کلید <code>G</code> پر کنی).</li>
+                <li>ابزار <strong>Type Tool</strong> (کلید <code>T</code>) را بردار و متن مورد نظرت را بنویس.</li>
+                <li>رنگ متن را <strong>سفید</strong> بگذار؛ این رنگ پایه‌ی نور نئون است.</li>
+            </ul>
+            <div class="callout">
+                <span class="icon">💡</span>
+                <span>فونت ضخیم و گرد (مثل Arial Rounded یا Neon) برای افکت نئون بهتر جواب می‌دهد.</span>
+            </div>
+            <button class="btn-gotit" data-station="1">
+                <span class="check-icon">✓</span> فهمیدم
+            </button>
+        </section>
+
+        <!-- ===== ایستگاه ۲ ===== -->
+        <section class="station-card" data-station="2">
+            <h2>
+                <span class="station-num">۲</span>
+                تبدیل به اسمارت آبجکت و استایل‌دهی
+            </h2>
+            <p>برای اینکه افکت‌ها غیرمخرب باشند و بعداً راحت تغییرشان دهی، متن را به اسمارت آبجکت تبدیل کن.</p>
+            <ul>
+                <li>روی لایه متن <strong>راست‌کلیک</strong> کن و <strong>Convert to Smart Object</strong> را بزن.</li>
+                <li>روی لایه <strong>دوبار کلیک</strong> کن تا پنجره <strong>Layer Style</strong> باز شود.</li>
+            </ul>
+            <p><strong>حالا این افکت‌ها را اعمال کن:</strong></p>
+            <ul>
+                <li><strong>Inner Glow:</strong> حالت Screen، رنگ نئونی روشن، Opacity حدود ۷۵٪، Size کم (۵ تا ۱۰ پیکسل).</li>
+                <li><strong>Outer Glow:</strong> حالت Screen، همان رنگ نئون، Opacity ۱۰۰٪، Spread ۵ تا ۱۰٪، Size زیاد (۴۰ تا ۸۰ پیکسل).</li>
+                <li><strong>Color Overlay:</strong> رنگ نئون کمی روشن‌تر، حالت Normal، Opacity ۱۰۰٪.</li>
+            </ul>
+            <div class="callout warning">
+                <span class="icon">⚠️</span>
+                <span>برای طبیعی‌تر شدن نور، می‌توانی <strong>Outer Glow</strong> را دو بار با اندازه‌های مختلف اعمال کنی (یکی کوچک و پررنگ، یکی بزرگ و کم‌رنگ).</span>
+            </div>
+            <button class="btn-gotit" data-station="2">
+                <span class="check-icon">✓</span> فهمیدم
+            </button>
+        </section>
+
+        <!-- ===== ایستگاه ۳ ===== -->
+        <section class="station-card" data-station="3">
+            <h2>
+                <span class="station-num">۳</span>
+                افزودن هاله نور و تنظیم نهایی
+            </h2>
+            <p>برای واقعی‌تر شدن جلوه نئون، یک لایه نور اضافی زیر متن ایجاد کن.</p>
+            <ul>
+                <li>یک <strong>لایه جدید</strong> بساز (<code>Ctrl+Shift+N</code>) و آن را زیر لایه متن قرار بده.</li>
+                <li>ابزار <strong>Brush Tool</strong> (کلید <code>B</code>) را بردار؛ یک براش نرم و بزرگ (Hardness صفر) با رنگ نئون انتخاب کن.</li>
+                <li>با <strong>Opacity</strong> کم (مثلاً ۲۰٪) دور متن را کمی رنگ بزن تا هاله نور پخش‌شده ایجاد شود.</li>
+                <li>حالت لایه را روی <strong>Screen</strong> یا <strong>Linear Dodge (Add)</strong> بگذار.</li>
+            </ul>
+            <p>در پایان می‌توانی با دوبار کلیک روی آیکون <strong>Fx</strong> شدت نور هر افکت را کم و زیاد کنی یا رنگ کل نئون را عوض کنی.</p>
+            <div class="callout success">
+                <span class="icon">✅</span>
+                <span>اگر متن را اسمارت آبجکت کرده باشی، بعداً با دوبار کلیک روی thumbnail لایه می‌توانی متن را ویرایش کنی و <code>Ctrl+S</code> بزنی.</span>
+            </div>
+            <button class="btn-gotit" data-station="3">
+                <span class="check-icon">✓</span> فهمیدم
+            </button>
+        </section>
+
+        <!-- ===== تصویر نئون ===== -->
+        <div class="neon-image-section">
+            <div class="neon-image-box">
+                <svg viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="متن نئون: درس تولیدکننده محتوای الکترونیک">
+                    <defs>
+                        <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1" />
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur2" />
+                            <feMerge>
+                                <feMergeNode in="blur2" />
+                                <feMergeNode in="blur1" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                        <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00e5ff" />
+                            <stop offset="50%" stop-color="#7c4dff" />
+                            <stop offset="100%" stop-color="#ff4dd2" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="520" height="140" fill="#0a0a1a" rx="16" />
+                    <text x="260" y="62" text-anchor="middle" font-family="Vazirmatn, sans-serif" font-size="26" font-weight="800" fill="url(#neonGrad)" filter="url(#neonGlow)" direction="rtl">
+                        درس تولیدکننده
+                    </text>
+                    <text x="260" y="104" text-anchor="middle" font-family="Vazirmatn, sans-serif" font-size="22" font-weight="700" fill="url(#neonGrad)" filter="url(#neonGlow)" direction="rtl">
+                        محتوای الکترونیک
+                    </text>
+                </svg>
+            </div>
+            <div class="neon-caption">نمونه‌ای از متن نئون با افکت درخشش</div>
+        </div>
+
+        <!-- ===== خودارزیابی ===== -->
+        <section class="self-assessment" id="selfAssessment">
+            <h2>📝 خودارزیابی کوتاه</h2>
+            <p class="subtitle">به سوال‌های زیر با دقت پاسخ بده. بازخورد فوری دریافت می‌کنی!</p>
+
+            <div class="question-item" data-q="1">
+                <p>۱. آیا برای افکت نئون، پس‌زمینه‌ی تیره مناسب‌تر است؟</p>
+                <div class="question-buttons">
+                    <button class="btn-answer" data-answer="yes" data-q="1">بله</button>
+                    <button class="btn-answer" data-answer="no" data-q="1">خیر</button>
+                </div>
+            </div>
+
+            <div class="question-item" data-q="2">
+                <p>۲. آیا افکت <strong>Outer Glow</strong> نقش اصلی در ایجاد هاله‌ی نور اطراف متن دارد؟</p>
+                <div class="question-buttons">
+                    <button class="btn-answer" data-answer="yes" data-q="2">بله</button>
+                    <button class="btn-answer" data-answer="no" data-q="2">خیر</button>
+                </div>
+            </div>
+
+            <div class="question-item" data-q="3">
+                <p>۳. آیا برای غیرمخرب بودن افکت‌ها بهتر است متن را به <strong>Sm​​art Object</strong> تبدیل کنیم؟</p>
+                <div class="question-buttons">
+                    <button class="btn-answer" data-answer="yes" data-q="3">بله</button>
+                    <button class="btn-answer" data-answer="no" data-q="3">خیر</button>
+                </div>
+            </div>
+
+            <div class="feedback-box" id="feedbackBox"></div>
+            <button class="btn-reset" id="resetAssessmentBtn">🔄 تلاش مجدد خودارزیابی</button>
+        </section>
+
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== متغیرهای وضعیت =====
+            const STORAGE_KEY_NAME = 'neonLesson_studentName';
+            const STORAGE_KEY_STATIONS = 'neonLesson_stations';
+            const STORAGE_KEY_ANSWERS = 'neonLesson_answers';
+
+            let studentName = '';
+            let stationsCompleted = { 1: false, 2: false, 3: false };
+            let answers = {}; // { 1: 'yes'|'no', 2: ..., 3: ... }
+            let nameSaved = false;
+
+            // ===== المان‌ها =====
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            const studentNameInput = document.getElementById('studentName');
+            const saveNameBtn = document.getElementById('saveNameBtn');
+            const nameBox = document.getElementById('nameBox');
+            const feedbackBox = document.getElementById('feedbackBox');
+            const resetAssessmentBtn = document.getElementById('resetAssessmentBtn');
+
+            // ===== توابع کمکی =====
+            function toPersianNumber(num) {
+                const persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+                return String(num).replace(/\d/g, function(d) { return persianDigits[parseInt(d, 10)]; });
+            }
+
+            // ===== ذخیره و بازیابی =====
+            function saveStations() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_STATIONS, JSON.stringify(stationsCompleted));
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function loadStations() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY_STATIONS);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            stationsCompleted = {
+                                1: !!parsed[1],
+                                2: !!parsed[2],
+                                3: !!parsed[3]
+                            };
+                        }
+                    }
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function saveAnswers() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_ANSWERS, JSON.stringify(answers));
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function loadAnswers() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY_ANSWERS);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            answers = parsed;
+                        }
+                    }
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function saveName(name) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_NAME, name);
+                } catch (e) { /* بی‌صدا */ }
+            }
+
+            function loadName() {
+                try {
+                    return localStorage.getItem(STORAGE_KEY_NAME) || '';
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            // ===== به‌روزرسانی نوار پیشرفت =====
+            function updateProgress() {
+                let completedCount = 0;
+                for (let i = 1; i <= 3; i++) {
+                    if (stationsCompleted[i]) completedCount++;
+                }
+
+                // وزن ایستگاه‌ها ۷۰٪ و خودارزیابی ۳۰٪
+                const stationProgress = (completedCount / 3) * 70;
+
+                // بررسی خودارزیابی
+                let assessmentProgress = 0;
+                const answeredCount = Object.keys(answers).length;
+                if (answeredCount >= 3) {
+                    // بررسی درست بودن همه
+                    const allCorrect = answers[1] === 'yes' && answers[2] === 'yes' && answers[3] === 'yes';
+                    assessmentProgress = allCorrect ? 30 : 30; // در هر حال ۳۰٪ وقتی هر سه پاسخ داده شده
+                } else {
+                    assessmentProgress = (answeredCount / 3) * 30;
+                }
+
+                const total = Math.min(100, Math.round(stationProgress + assessmentProgress));
+                progressBar.style.width = total + '%';
+                progressPercent.textContent = toPersianNumber(total) + '٪';
+            }
+
+            // ===== اعمال وضعیت دکمه‌های فهمیدم =====
+            function applyStationButtonStates() {
+                document.querySelectorAll('.btn-gotit').forEach(function(btn) {
+                    const stationId = parseInt(btn.getAttribute('data-station'), 10);
+                    const card = btn.closest('.station-card');
+                    if (stationsCompleted[stationId]) {
+                        btn.classList.add('checked');
+                        btn.querySelector('.check-icon').textContent = '✓';
+                        if (card) card.classList.add('completed');
+                    } else {
+                        btn.classList.remove('checked');
+                        btn.querySelector('.check-icon').textContent = '✓';
+                        if (card) card.classList.remove('completed');
+                    }
+                });
+            }
+
+            // ===== اعمال وضعیت پاسخ‌ها =====
+            function applyAnswerStates() {
+                document.querySelectorAll('.btn-answer').forEach(function(btn) {
+                    const q = btn.getAttribute('data-q');
+                    const answer = btn.getAttribute('data-answer');
+                    btn.classList.remove('selected-yes', 'selected-no');
+                    btn.disabled = false;
+                    if (answers[q] === answer) {
+                        if (answer === 'yes') {
+                            btn.classList.add('selected-yes');
+                        } else {
+                            btn.classList.add('selected-no');
+                        }
+                    }
+                });
+            }
+
+            // ===== بازخورد خودارزیابی =====
+            function showFeedback() {
+                const answeredCount = Object.keys(answers).length;
+                if (answeredCount < 3) {
+                    feedbackBox.classList.remove('show', 'good', 'bad', 'mixed');
+                    feedbackBox.innerHTML = '';
+                    return;
+                }
+
+                const q1Correct = answers[1] === 'yes';
+                const q2Correct = answers[2] === 'yes';
+                const q3Correct = answers[3] === 'yes';
+                const correctCount = [q1Correct, q2Correct, q3Correct].filter(Boolean).length;
+
+                const displayName = studentName || 'دانش‌آموز عزیز';
+
+                let html = '';
+                let cls = '';
+
+                if (correctCount === 3) {
+                    cls = 'good';
+                    html = '<span class="emoji">🎉</span> آفرین ' + displayName + '! همه‌ی پاسخ‌ها درست بود. تو کاملاً مفاهیم افکت نئون را یاد گرفتی.';
+                } else if (correctCount === 2) {
+                    cls = 'mixed';
+                    html = '<span class="emoji">👍</span> ' + displayName + ' عزیز، خوب بود! ' + toPersianNumber(2) + ' پاسخ از ۳ درست بود. یک مرور کوتاه روی نکته‌های جاافتاده بد نیست.';
+                } else if (correctCount === 1) {
+                    cls = 'bad';
+                    html = '<span class="emoji">💪</span> ' + displayName + '، ' + toPersianNumber(1) + ' پاسخ از ۳ درست بود. پیشنهاد می‌کنم ایستگاه‌ها را دوباره بخوانی و دوباره تلاش کنی.';
+                } else {
+                    cls = 'bad';
+                    html = '<span class="emoji">📖</span> ' + displayName + '، هیچ پاسخی درست نبود. نگران نباش! ایستگاه‌ها را با دقت دوباره مرور کن و باز هم تلاش کن.';
+                }
+
+                // راهنمایی برای هر سوال
+                if (correctCount < 3) {
+                    html += '<div style="margin-top:10px;font-weight:400;font-size:0.9rem;">';
+                    if (!q1Correct) html += '• سوال ۱: برای دیدن نور نئون، پس‌زمینه تیره لازم است. ';
+                    if (!q2Correct) html += '• سوال ۲: Outer Glow همان هاله‌ی نور اطراف متن را می‌سازد. ';
+                    if (!q3Correct) html += '• سوال ۳: Smart Object باعث می‌شود افکت‌ها غیرمخرب بمانند.';
+                    html += '</div>';
+                }
+
+                feedbackBox.className = 'feedback-box show ' + cls;
+                feedbackBox.innerHTML = html;
+            }
+
+            // ===== ذخیره نام =====
+            function handleSaveName() {
+                const value = studentNameInput.value.trim();
+                if (value.length === 0) {
+                    studentNameInput.focus();
+                    studentNameInput.style.borderColor = '#ef4444';
+                    setTimeout(function() {
+                        studentNameInput.style.borderColor = '#d0dbea';
+                    }, 1200);
+                    return;
+                }
+                studentName = value;
+                nameSaved = true;
+                saveName(studentName);
+                nameBox.style.background = '#e9fbf0';
+                nameBox.style.border = '1px solid #22c55e';
+                saveNameBtn.textContent = '✓ ذخیره شد';
+                saveNameBtn.style.background = '#22c55e';
+
+                // اگر خودارزیابی کامل بود، بازخورد را با نام جدید به‌روز کن
+                if (Object.keys(answers).length >= 3) {
+                    showFeedback();
+                }
+            }
+
+            // ===== رویدادها =====
+
+            // دکمه فهمیدم
+            document.querySelectorAll('.btn-gotit').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const stationId = parseInt(btn.getAttribute('data-station'), 10);
+                    stationsCompleted[stationId] = !stationsCompleted[stationId];
+                    saveStations();
+                    applyStationButtonStates();
+                    updateProgress();
+                });
+            });
+
+            // دکمه‌های پاسخ
+            document.querySelectorAll('.btn-answer').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const q = btn.getAttribute('data-q');
+                    const answer = btn.getAttribute('data-answer');
+                    answers[q] = answer;
+                    saveAnswers();
+                    applyAnswerStates();
+                    updateProgress();
+                    showFeedback();
+                });
+            });
+
+            // ذخیره نام
+            saveNameBtn.addEventListener('click', handleSaveName);
+
+            studentNameInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveName();
+                }
+            });
+
+            // ریست خودارزیابی
+            resetAssessmentBtn.addEventListener('click', function() {
+                answers = {};
+                saveAnswers();
+                applyAnswerStates();
+                feedbackBox.classList.remove('show', 'good', 'bad', 'mixed');
+                feedbackBox.innerHTML = '';
+                updateProgress();
+            });
+
+            // ===== مقداردهی اولیه =====
+            function init() {
+                loadName();
+                if (studentName) {
+                    studentNameInput.value = studentName;
+                    nameSaved = true;
+                    nameBox.style.background = '#e9fbf0';
+                    nameBox.style.border = '1px solid #22c55e';
+                    saveNameBtn.textContent = '✓ ذخیره شده';
+                    saveNameBtn.style.background = '#22c55e';
+                }
+
+                loadStations();
+                loadAnswers();
+
+                applyStationButtonStates();
+                applyAnswerStates();
+                updateProgress();
+                showFeedback();
+            }
+
+            init();
+
+        })();
+    </script>
+
+</body>
+</html>
