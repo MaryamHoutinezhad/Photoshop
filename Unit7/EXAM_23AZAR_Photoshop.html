@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آزمون آنلاین فتوشاپ — افکت نئون و طراحی دکمه</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #f97316;
+      --teal: #0d9488;
+      --gold: #d97706;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(30, 58, 138, 0.08);
+      border-top: 6px solid var(--primary);
+      padding: 32px 28px;
+      align-self: flex-start;
+    }
+    .top-header { text-align: center; margin-bottom: 26px; }
+    .top-header h1 { margin: 0 0 8px; font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .top-header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    /* ورود دانش‌آموز */
+    .login-box {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+    }
+    .field-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+    .text-input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      font-size: 1rem;
+      background: #fff;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+    .rules-list {
+      margin: 16px 0 22px;
+      padding-right: 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .primary-btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .primary-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .msg-error {
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    /* نوار تایمر */
+    .exam-topbar {
+      display: none;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .student-badge { font-weight: 700; font-size: 0.92rem; color: var(--primary); }
+    .progress-text { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .timer-badge {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      direction: ltr;
+    }
+    .timer-badge.danger {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    /* سوالات */
+    #examSection { display: none; }
+    .q-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .q-num {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .q-title { margin: 0 0 14px; font-size: 1rem; font-weight: 700; line-height: 1.75; }
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 15px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .choice-btn.selected { border-color: var(--primary); background: #dbeafe; color: var(--primary-dark); }
+
+    /* صفحه نتیجه شخصی در همان مرورگر + هشدار ثبت در سیستم */
+    #postExamBoard { display: none; }
+    .lock-warning-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-right: 5px solid var(--danger);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      color: #991b1b;
+    }
+    .lock-warning-banner strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .lock-warning-banner p { margin: 0; font-size: 0.88rem; line-height: 1.7; }
+
+    .personal-score-card {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .personal-score-label { font-size: 0.92rem; color: #0f766e; font-weight: 700; margin-bottom: 6px; }
+    .personal-score-value { font-size: 2.1rem; font-weight: 800; color: var(--primary); margin: 4px 0 14px; }
+    .personal-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+    .mini-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 780px) { .board-grid { grid-template-columns: 1fr; } }
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .panel-card h3 {
+      margin: 0 0 14px;
+      font-size: 1.02rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .live-pill {
+      font-size: 0.75rem;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .top-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .top-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .rank-badge {
+      background: var(--gold);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      margin-left: 8px;
+      display: inline-block;
+    }
+    .score-pill {
+      background: #dcfce7;
+      color: var(--success);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .empty-top {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 24px 10px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    /* پنل مدرس */
+    #teacherPanel { display: none; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      text-align: center;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .select-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 13px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .secondary-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .danger-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .meta-strip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.86rem;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: #f1f5f9; color: var(--primary); font-weight: 800; }
+    .tag-ok { background: #dcfce7; color: var(--success); padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .tag-bad { background: #fee2e2; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+
+    /* فوتر و مودال مخفی */
+    .footer-bar {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .ghost-link { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; }
+    .ghost-link:hover { color: var(--primary); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      border-top: 5px solid var(--primary);
+    }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-input {
+      width: 100%;
+      padding: 12px 14px 12px 46px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      direction: ltr;
+      text-align: left;
+    }
+    .eye-btn {
+      position: absolute;
+      left: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="top-header">
+    <h1>آزمون آنلاین فتوشاپ: افکت نئون و طراحی دکمه</h1>
+    <p>۲۰ سوال چهارگزینه‌ای • هر سوال ۱ نمره • زمان مجاز: ۳۵ دقیقه</p>
+  </div>
+
+  <!-- نوار تایمر -->
+  <div id="examTopbar" class="exam-topbar">
+    <div class="student-badge">دانش‌آموز: <span id="activeStudentName"></span></div>
+    <div class="progress-text">پاسخ‌داده‌شده: <span id="answeredCount">0</span> از ۲۰</div>
+    <div id="timerBox" class="timer-badge">35:00</div>
+  </div>
+
+  <!-- ۱. ورود نام و شروع -->
+  <div id="startSection" class="login-box">
+    <label for="studentNameInput" class="field-label">نام و نام خانوادگی خود را وارد کنید:</label>
+    <input id="studentNameInput" type="text" class="text-input" placeholder="مثال: سارا محمدی" autocomplete="off">
+    <ul class="rules-list">
+      <li>زمان دقیق ورود، زمان دقیق پایان و مدت‌زمان آزمون شما ثبت می‌شود.</li>
+      <li>مدت آزمون <strong>۳۵ دقیقه</strong> است و ترتیب سوالات به صورت تصادفی چیده می‌شود.</li>
+      <li>هر دانش‌آموز فقط <strong>یک بار</strong> مجاز به شرکت در آزمون است و پس از ثبت، امکان آزمون مجدد وجود ندارد.</li>
+      <li>نمره دقیق شما پس از ثبت، فقط در همین مرورگر نمایش داده می‌شود.</li>
+    </ul>
+    <button id="startExamBtn" type="button" class="primary-btn" onclick="startExam()">شروع آزمون (۳۵ دقیقه)</button>
+    <div id="startError" class="msg-error"></div>
+  </div>
+
+  <!-- ۲. پنل سوالات -->
+  <div id="examSection">
+    <div id="questionsContainer"></div>
+    <button id="finishExamBtn" type="button" class="primary-btn" onclick="finishExam(false)">ثبت و پایان آزمون</button>
+    <div id="examError" class="msg-error"></div>
+  </div>
+
+  <!-- ۳. نتیجه دقیق شخصی در همین مرورگر + هشدار ثبت در سیستم و عدم امکان آزمون مجدد -->
+  <div id="postExamBoard">
+    <div class="lock-warning-banner">
+      <strong>هشدار: آزمون شما در سیستم ثبت شده و امکان آزمون مجدد نیست!</strong>
+      <p>پاسخ‌ها و نمره نهایی شما با موفقیت در سیستم ذخیره شده‌اند. تلاش مجدد برای شرکت در این آزمون مجاز نیست و فقط نتیجه ثبت‌شده شما در همین مرورگر قابل مشاهده است.</p>
+    </div>
+
+    <div class="personal-score-card">
+      <div class="personal-score-label">نتیجه دقیق آزمون — <span id="personalNameDisplay"></span></div>
+      <div class="personal-score-value"><span id="personalScoreDisplay">0</span> از ۲۰</div>
+      <div class="personal-stats-row">
+        <span class="mini-chip" style="color:var(--success);">پاسخ صحیح: <span id="personalCorrectDisplay">0</span></span>
+        <span class="mini-chip" style="color:var(--danger);">پاسخ غلط: <span id="personalWrongDisplay">0</span></span>
+        <span class="mini-chip" style="color:var(--muted);">بی‌پاسخ: <span id="personalBlankDisplay">0</span></span>
+        <span class="mini-chip" style="color:var(--primary);">مدت زمان: <span id="personalDurationDisplay">-</span></span>
+      </div>
+    </div>
+
+    <div class="board-grid">
+      <div class="panel-card">
+        <h3>
+          <span>نمودار میله‌ای امتیاز همکلاسی‌ها</span>
+          <span class="live-pill">زنده</span>
+        </h3>
+        <canvas id="classmatesChart" height="170"></canvas>
+      </div>
+
+      <div class="panel-card">
+        <h3><span>برترین نفرات (نمره بالای ۱۷)</span></h3>
+        <ul id="topStudentsList" class="top-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ۴. پنل تحلیلی و کارنامه جامع مدرس -->
+  <div id="teacherPanel">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">تعداد شرکت‌کنندگان</div>
+        <div id="kpiCount" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">میانگین نمره (از ۲۰)</div>
+        <div id="kpiAvg" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">بالاترین نمره</div>
+        <div id="kpiMax" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">نفر برتر (&gt; ۱۷)</div>
+        <div id="kpiTopCount" class="kpi-val">0</div>
+      </div>
+    </div>
+
+    <div class="panel-card" style="margin-bottom:20px;">
+      <h3>نمودار ستونی نمرات کل دانش‌آموزان</h3>
+      <canvas id="teacherScoresChart" height="105"></canvas>
+    </div>
+
+    <div class="panel-card" style="margin-bottom:20px;">
+      <h3>بررسی سوالات و پاسخ‌های هر دانش‌آموز</h3>
+      <div class="toolbar-row">
+        <label for="studentSelect" class="field-label" style="margin:0;">دانش‌آموز:</label>
+        <select id="studentSelect" class="select-box" onchange="renderStudentDetail()"></select>
+        <button type="button" class="secondary-btn" onclick="exportCSV()">خروجی اکسل (CSV)</button>
+        <button type="button" class="danger-btn" onclick="clearExamResults()">پاک‌سازی کل نتایج</button>
+      </div>
+
+      <div id="studentTimeMeta" class="meta-strip"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>متن سوال</th>
+              <th>گزینه انتخابی دانش‌آموز</th>
+              <th>پاسخ صحیح</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="studentDetailBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>تحلیل درصد پاسخ صحیح به تفکیک سوالات (برای مرور کلاسی)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شماره بانک</th>
+              <th>سوال</th>
+              <th>درصد پاسخ صحیح</th>
+            </tr>
+          </thead>
+          <tbody id="questionStatsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button type="button" class="ghost-link" onclick="openTeacherModal()">ورود به پنل تحلیلی مدرس</button>
+    <span id="footerStatus" style="color:var(--muted);"></span>
+  </div>
+</div>
+
+<!-- مودال رمز مخفی مدرس -->
+<div id="teacherModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 style="margin:0 0 8px;color:var(--primary);">ورود به پنل مدرس</h3>
+    <p style="margin:0 0 14px;font-size:0.88rem;color:var(--muted);">رمز دسترسی را وارد کنید (حروف مخفی هستند).</p>
+    <div class="pass-wrap">
+      <input id="teacherPassInput" type="password" class="pass-input" placeholder="••••••••" autocomplete="off" onkeydown="if(event.key==='Enter') loginTeacher()">
+      <button type="button" class="eye-btn" onclick="toggleTeacherPass()">نمایش</button>
+    </div>
+    <div id="teacherModalError" class="msg-error"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button id="teacherLoginBtn" type="button" class="primary-btn" style="flex:1;" onclick="loginTeacher()">ورود</button>
+      <button type="button" class="ghost-link" style="text-decoration:none;padding:10px 14px;background:#f1f5f9;border-radius:10px;" onclick="closeTeacherModal()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const EXAM_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxtCm4Lk7YbhM-BoGFCP_fp41Jw9LBHtFlzS3qUH3ek54JqxEtUIyvhD4QEAYo5OYHp/exec';
+  const EXAM_DURATION_SECONDS = 35 * 60;
+
+  const QUESTION_BANK = [
+    { id: 'q1', q: 'برای اینکه نور افکت نئون به خوبی دیده شود، پس‌زمینه سند باید چگونه باشد؟', opts: ['سفید و روشن', 'تیره (مشکی یا سرمه‌ای)', 'شفاف (Transparent)', 'خاکستری روشن'], ans: 1 },
+    { id: 'q2', q: 'برای غیرمخرب بودن افکت‌ها و امکان ویرایش بعدی متن، کدام گزینه توصیه می‌شود؟', opts: ['تبدیل متن به تصویر (Rasterize Type)', 'استفاده از ابزار Brush برای نوشتن متن', 'تبدیل لایه متن به اسمارت آبجکت (Convert to Smart Object)', 'ادغام لایه متن با پس‌زمینه'], ans: 2 },
+    { id: 'q3', q: 'کدام افکت لایه (Layer Style) وظیفه ایجاد هاله‌ی نور در اطراف متن را بر عهده دارد؟', opts: ['Inner Glow', 'Outer Glow', 'Drop Shadow', 'Bevel and Emboss'], ans: 1 },
+    { id: 'q4', q: 'در تنظیمات افکت Outer Glow، برای اینکه هاله نور بزرگ‌تر و پخش‌شده‌تر شود، کدام پارامتر را باید افزایش داد؟', opts: ['Spread', 'Size', 'Opacity', 'Noise'], ans: 1 },
+    { id: 'q5', q: 'حالت ترکیبی (Blend Mode) پیشنهادی برای افکت‌های Inner Glow و Outer Glow در ایجاد افکت نئون چیست؟', opts: ['Normal', 'Multiply', 'Screen', 'Overlay'], ans: 2 },
+    { id: 'q6', q: 'افکت Color Overlay در ساخت متن نئون چه کاربردی دارد؟', opts: ['به متن سایه اضافه می‌کند.', 'باعث می‌شود خود حروف هم رنگ نئون بگیرند، نه فقط هاله‌ی اطراف آن‌ها.', 'پس‌زمینه را رنگی می‌کند.', 'متن را به حالت سه‌بعدی تبدیل می‌کند.'], ans: 1 },
+    { id: 'q7', q: 'برای ایجاد یک هاله‌ی نور نرم و پخش‌شده در زیر متن (برای واقعی‌تر شدن جلوه نئون)، از کدام ابزار و با چه تنظیماتی استفاده می‌کنیم؟', opts: ['ابزار Pen Tool با رنگ تیره', 'ابزار Brush Tool با براش نرم (Hardness صفر) و Opacity کم', 'ابزار Eraser Tool با سایز کوچک', 'ابزار Gradient Tool با رنگ سفید'], ans: 1 },
+    { id: 'q8', q: 'برای تغییر شدت نور یا شفافیت (Opacity) افکت‌های اعمال‌شده روی لایه، از کدام مسیر استفاده می‌کنیم؟', opts: ['دوبار کلیک روی آیکون Fx (Layer Style)', 'منوی Filter > Blur', 'منوی Image > Adjustments', 'پنل Channels'], ans: 0 },
+    { id: 'q9', q: 'در پنجره Layer Style، تنظیمات Inner Glow برای ایجاد افکت نئون، اندازه (Size) پیشنهادی چقدر است؟', opts: ['بسیار زیاد (بیش از ۱۰۰ پیکسل)', 'کم (حدود ۵ تا ۱۰ پیکسل)', 'متوسط (حدود ۵۰ پیکسل)', 'اصلاً نیازی به تنظیم Size نیست.'], ans: 1 },
+    { id: 'q10', q: 'اگر متن را به اسمارت آبجکت (Smart Object) تبدیل کرده باشیم، برای ویرایش نهایی متن در فتوشاپ چه کاری باید انجام دهیم؟', opts: ['باید تمام لایه‌ها را پاک کنیم و از اول شروع کنیم.', 'با ابزار Type Tool مستقیماً روی متن کلیک کرده و تایپ می‌کنیم.', 'روی thumbnail لایه دوبار کلیک می‌کنیم، متن را ویرایش کرده و Ctrl+S می‌زنیم.', 'متن را به لایه معمولی تبدیل (Rasterize) می‌کنیم.'], ans: 2 },
+    { id: 'q11', q: 'برای ایجاد حالت سه‌بعدی و برجسته روی یک لایه در فتوشاپ، وارد پنجره Layer Style می‌شویم و کدام گزینه را فعال می‌کنیم؟', opts: ['Drop Shadow', 'Outer Glow', 'Bevel & Emboss', 'Color Overlay'], ans: 2 },
+    { id: 'q12', q: 'در فرآیند طراحی یک دکمه، پس از رسم شکل مستطیلی و افزودن استایل‌های Bevel & Emboss و Drop Shadow، چگونه می‌توان متن را به گونه‌ای روی دکمه قرار داد که فقط داخل محدوده دکمه دیده شود؟', opts: ['با استفاده از ابزار Eraser Tool و پاک کردن حاشیه‌ها', 'با ادغام (Merge) کردن لایه متن و دکمه', 'با استفاده از ابزار Type Tool و نوشتن متن، سپس ایجاد یک Clipping Mask بین لایه متن و لایه دکمه', 'با تغییر حالت ترکیبی (Blend Mode) لایه متن به Multiply'], ans: 2 },
+    { id: 'q13', q: 'طبق مراحل استاندارد برای ساخت یک دکمه، کدام ترتیب صحیح از مراحل اجرایی است؟', opts: ['۱. نوشتن متن ۲. رسم شکل ۳. اعمال افکت‌ها ۴. قرار دادن متن در مرکز دکمه', '۱. ایجاد سند جدید ۲. انتخاب ابزار Shape Tool و رسم مستطیل ۳. انتخاب رنگ ۴. اعمال افکت‌های لایه (مثل Bevel & Emboss) ۵. نوشتن متن با Type Tool و قرار دادن آن در مرکز دکمه', '۱. اعمال افکت Drop Shadow ۲. رسم شکل ۳. انتخاب ابزار Shape Tool ۴. نوشتن متن', '۱. ایجاد سند جدید ۲. نوشتن متن با Type Tool ۳. رسم مستطیل با Shape Tool ۴. اعمال افکت‌های لایه'], ans: 1 },
+    { id: 'q14', q: 'هنگام استفاده از ابزار Frame در فتوشاپ برای برش تصاویر، ساختار لایه‌ها در پنل Layers به چه صورتی درمی‌آید؟', opts: ['تصویر و قاب در دو لایه کاملاً جدا از هم قرار می‌گیرند و هیچ ارتباطی با هم ندارند.', 'تصویر در یک لایه قرار می‌گیرد و به عنوان یک "ماسک" روی لایه قاب (Frame) عمل می‌کند.', 'قاب به عنوان یک لایه تنظیم (Adjustment Layer) روی تصویر قرار می‌گیرد.', 'تصویر به طور کامل حذف شده و فقط خطوط دور قاب باقی می‌ماند.'], ans: 1 },
+    { id: 'q15', q: 'پس از ایجاد یک قاب (Frame) با ابزار Frame، اگر بخواهیم تصویر داخل آن را جابه‌جا (Pan) کنیم یا اندازه آن را تغییر دهیم، چه کاری باید انجام دهیم؟', opts: ['با ابزار Move Tool مستقیماً روی خطوط دور قاب کلیک کرده و آن را بکشیم.', 'در پنل Layers، روی آیکون قاب (سمت راست) دوبار کلیک کنیم.', 'با ابزار Direct Selection Tool (فلش سفید) روی تصویر داخل قاب کلیک کرده و آن را بکشیم.', 'ابتدا باید قاب را با دستور Rasterize به لایه معمولی تبدیل کنیم.'], ans: 2 },
+    { id: 'q16', q: 'مفهوم "ماسک برشی" (Clipping Mask) در فتوشاپ به چه معناست؟', opts: ['یک تصویر را به طور کامل حذف می‌کند.', 'باعث می‌شود لایه بالایی فقط در محدوده‌ی شکل (یا پیکسل‌های) لایه پایینی نمایش داده شود.', 'به تصویر یک حاشیه (Border) برجسته اضافه می‌کند.', 'رنگ‌های لایه بالایی را با لایه پایینی ترکیب می‌کند.'], ans: 1 },
+    { id: 'q17', q: 'برای ایجاد یک Clipping Mask بین دو لایه در پنل Layers، کدام روش (میانبر یا مسیر) صحیح است؟', opts: ['کلید Alt را پایین نگه داریم و بین دو لایه کلیک کنیم، یا از منوی Layer گزینه Create Clipping Mask (یا کلیدهای Ctrl+Alt+G) را انتخاب کنیم.', 'هر دو لایه را انتخاب کرده و کلیدهای Ctrl+E را فشار دهیم.', 'از منوی Filter گزینه Blur را انتخاب کنیم.', 'کلید Shift را نگه داریم و روی آیکون چشم (Visibility) کلیک کنیم.'], ans: 0 },
+    { id: 'q18', q: 'طبق استانداردهای طراحی یک رابط گرافیکی (Interface)، اندازه و مشخصات فنی پیش‌فرض برای صفحه در فتوشاپ کدام است؟', opts: ['ابعاد ۱۰۲۴×۷۶۸ پیکسل، مد رنگی CMYK، دقت ۱۵۰DPI', 'ابعاد ۱۲۸۰×۷۲۰ پیکسل (نسبت ۱۶:۹)، مد رنگی RGB، دقت ۷۲DPI', 'ابعاد ۸۰۰×۶۰۰ پیکسل، مد رنگی RGB، دقت ۳۰۰DPI', 'ابعاد ۱۹۲۰×۱۰۸۰ پیکسل، مد رنگی Grayscale، دقت ۷۲DPI'], ans: 1 },
+    { id: 'q19', q: 'دکمه‌های گرافیکی در رسانه‌های چندرسانه‌ای برای نشان دادن واکنش به کاربر، معمولاً دارای سه حالت (State) اصلی هستند. این سه حالت کدام‌اند؟', opts: ['Left, Right, Center', 'Up, Over, Down', 'Start, Pause, Stop', 'On, Off, Standby'], ans: 1 },
+    { id: 'q20', q: 'در آموزش ساخت یک دکمه سه بعدی در فتوشاپ، برای اینکه دکمه حالت برجسته و سه‌بعدی به خود بگیرد، از کدام افکت (Effect) استفاده می‌شود و کد رنگ پیشنهادی برای آن چیست؟', opts: ['افکت Drop Shadow با کد رنگ #308d00', 'افکت Bevel & Emboss با کد رنگ #FCE338', 'افکت Drop Shadow با کد رنگ #FCE338', 'افکت Outer Glow با کد رنگ #308d00'], ans: 0 }
+  ];
+
+  const STORAGE_KEY = 'photoshop_exam_state_v3';
+  let shuffledQuestions = [];
+  let userAnswers = {};
+  let studentName = '';
+  let startTimeIso = '';
+  let tabSwitches = 0;
+  let timerId = null;
+  let postBoardInterval = null;
+  let remainingSeconds = EXAM_DURATION_SECONDS;
+
+  let teacherPass = '';
+  let examRecords = [];
+  let classmatesChartInstance = null;
+  let teacherChartInstance = null;
+
+  document.addEventListener('visibilitychange', () => {
+    const st = loadState();
+    if (document.hidden && st && st.started && !st.submitted) {
+      tabSwitches++;
+      st.tabSwitches = tabSwitches;
+      saveState(st);
+    }
+  });
+
+  window.onload = () => {
+    const saved = loadState();
+    if (saved && saved.submitted) {
+      showPostExamBoard(null, saved);
+      return;
+    }
+    if (saved && saved.started && saved.studentName) {
+      studentName = saved.studentName;
+      startTimeIso = saved.startTimeIso || new Date(saved.startTime || Date.now()).toISOString();
+      tabSwitches = Number(saved.tabSwitches || 0);
+      userAnswers = saved.answers || {};
+      shuffledQuestions = restoreOrder(saved.order || []);
+      const elapsed = Math.floor((Date.now() - (saved.startTime || Date.now())) / 1000);
+      remainingSeconds = Math.max(0, EXAM_DURATION_SECONDS - elapsed);
+      if (remainingSeconds <= 0) {
+        finishExam(true);
+      } else {
+        enterExamUI();
+      }
+    }
+  };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+    catch { return null; }
+  }
+
+  function saveState(obj) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  }
+
+  function formatFaDateTime(isoOrDate) {
+    const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (isNaN(d.getTime())) return String(isoOrDate || '-');
+    return d.toLocaleString('fa-IR', {
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m} دقیقه و ${rem} ثانیه`;
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function restoreOrder(ids) {
+    const map = Object.fromEntries(QUESTION_BANK.map(q => [q.id, q]));
+    const ordered = ids.map(id => map[id]).filter(Boolean);
+    const missing = QUESTION_BANK.filter(q => !ids.includes(q.id));
+    return ordered.concat(shuffleArray(missing));
+  }
+
+  function startExam() {
+    const existing = loadState();
+    if (existing && existing.submitted) {
+      document.getElementById('startError').innerText = 'هشدار: آزمون شما قبلاً ثبت شده و امکان شرکت مجدد وجود ندارد.';
+      showPostExamBoard(null, existing);
+      return;
+    }
+    const nameInput = document.getElementById('studentNameInput').value.trim();
+    if (nameInput.length < 2) {
+      document.getElementById('startError').innerText = 'لطفاً نام و نام خانوادگی خود را به درستی وارد کنید.';
+      return;
+    }
+
+    const nowMs = Date.now();
+    studentName = nameInput;
+    startTimeIso = new Date(nowMs).toISOString();
+    tabSwitches = 0;
+    shuffledQuestions = shuffleArray(QUESTION_BANK);
+    userAnswers = {};
+    remainingSeconds = EXAM_DURATION_SECONDS;
+
+    saveState({
+      started: true,
+      submitted: false,
+      studentName: studentName,
+      startTime: nowMs,
+      startTimeIso: startTimeIso,
+      tabSwitches: 0,
+      order: shuffledQuestions.map(q => q.id),
+      answers: {}
+    });
+
+    enterExamUI();
+  }
+
+  function enterExamUI() {
+    document.getElementById('startSection').style.display = 'none';
+    document.getElementById('postExamBoard').style.display = 'none';
+    document.getElementById('teacherPanel').style.display = 'none';
+    document.getElementById('examTopbar').style.display = 'flex';
+    document.getElementById('examSection').style.display = 'block';
+    document.getElementById('activeStudentName').innerText = studentName;
+
+    renderShuffledQuestions();
+    updateAnsweredCounter();
+    startTimer();
+  }
+
+  function renderShuffledQuestions() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    const letters = ['الف', 'ب', 'ج', 'د'];
+
+    shuffledQuestions.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+
+      let buttonsHtml = '';
+      item.opts.forEach((optText, optIdx) => {
+        const isSel = userAnswers[item.id] === optIdx ? 'selected' : '';
+        buttonsHtml += `<button type="button" class="choice-btn ${isSel}" onclick="chooseAnswer('${item.id}', ${optIdx}, this)">${letters[optIdx]}) ${optText}</button>`;
+      });
+
+      card.innerHTML = `
+        <span class="q-num">سوال ${index + 1} از ۲۰ • ۱ نمره</span>
+        <p class="q-title">${item.q}</p>
+        <div class="choices-list">${buttonsHtml}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function chooseAnswer(qId, optIdx, btnEl) {
+    userAnswers[qId] = optIdx;
+    const parent = btnEl.closest('.choices-list');
+    parent.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+    btnEl.classList.add('selected');
+    document.getElementById('examError').innerText = '';
+    updateAnsweredCounter();
+
+    const current = loadState() || {};
+    current.answers = userAnswers;
+    saveState(current);
+  }
+
+  function updateAnsweredCounter() {
+    document.getElementById('answeredCount').innerText = Object.keys(userAnswers).length;
+  }
+
+  function startTimer() {
+    if (timerId) clearInterval(timerId);
+    renderTimer();
+    timerId = setInterval(() => {
+      remainingSeconds--;
+      renderTimer();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerId);
+        finishExam(true);
+      }
+    }, 1000);
+  }
+
+  function renderTimer() {
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    const box = document.getElementById('timerBox');
+    box.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    if (remainingSeconds <= 180) box.classList.add('danger');
+    else box.classList.remove('danger');
+  }
+
+  async function finishExam(isAuto) {
+    const unanswered = QUESTION_BANK.length - Object.keys(userAnswers).length;
+    if (!isAuto && unanswered > 0) {
+      document.getElementById('examError').innerText = `هنوز به ${unanswered} سوال پاسخ نداده‌اید. لطفاً به همه سوالات پاسخ دهید.`;
+      return;
+    }
+
+    if (timerId) clearInterval(timerId);
+    const finishBtn = document.getElementById('finishExamBtn');
+    finishBtn.disabled = true;
+    finishBtn.innerText = 'در حال ثبت آزمون...';
+
+    const endMs = Date.now();
+    const endTimeIso = new Date(endMs).toISOString();
+    const saved = loadState() || {};
+    const effectiveStartMs = saved.startTime || endMs;
+    const effectiveStartIso = saved.startTimeIso || startTimeIso || new Date(effectiveStartMs).toISOString();
+    const durationStr = formatDuration((endMs - effectiveStartMs) / 1000);
+    const switchesCount = Number(saved.tabSwitches || tabSwitches || 0);
+
+    let correct = 0;
+    let wrong = 0;
+    let blank = 0;
+
+    QUESTION_BANK.forEach(q => {
+      const val = userAnswers[q.id];
+      if (val === undefined) blank++;
+      else if (val === q.ans) correct++;
+      else wrong++;
+    });
+
+    const score = correct;
+    const compactAnswers = QUESTION_BANK.map(q => `${q.id}:${userAnswers[q.id] !== undefined ? userAnswers[q.id] : -1}`).join(',');
+
+    try {
+      const url = `${EXAM_SCRIPT_URL}?action=submit_exam`
+        + `&name=${encodeURIComponent(studentName)}`
+        + `&score=${score}`
+        + `&start_time=${encodeURIComponent(effectiveStartIso)}`
+        + `&end_time=${encodeURIComponent(endTimeIso)}`
+        + `&duration=${encodeURIComponent(durationStr)}`
+        + `&tab_switches=${switchesCount}`
+        + `&answers=${encodeURIComponent(compactAnswers)}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || data.status !== 'success') {
+        throw new Error(data && data.message ? data.message : 'خطا در ثبت');
+      }
+
+      const localResultObj = {
+        started: true,
+        submitted: true,
+        studentName: studentName,
+        score: score,
+        correct: correct,
+        wrong: wrong,
+        blank: blank,
+        durationStr: durationStr,
+        submittedAt: endTimeIso
+      };
+      saveState(localResultObj);
+
+      showPostExamBoard(data.summary, localResultObj);
+    } catch (err) {
+      finishBtn.disabled = false;
+      finishBtn.innerText = 'ثبت و پایان آزمون';
+      document.getElementById('examError').innerText = 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.';
+    }
+  }
+
+  function showPostExamBoard(initialSummary, personalData) {
+    if (timerId) clearInterval(timerId);
+    const localRecord = personalData || loadState() || {};
+
+    document.getElementById('startSection').style.display = 'none';
+    document.getElementById('examSection').style.display = 'none';
+    document.getElementById('examTopbar').style.display = 'none';
+    document.getElementById('teacherPanel').style.display = 'none';
+    document.getElementById('postExamBoard').style.display = 'block';
+
+    document.getElementById('personalNameDisplay').innerText = localRecord.studentName || 'دانش‌آموز';
+    document.getElementById('personalScoreDisplay').innerText = localRecord.score ?? 0;
+    document.getElementById('personalCorrectDisplay').innerText = localRecord.correct ?? 0;
+    document.getElementById('personalWrongDisplay').innerText = localRecord.wrong ?? 0;
+    document.getElementById('personalBlankDisplay').innerText = localRecord.blank ?? 0;
+    document.getElementById('personalDurationDisplay').innerText = localRecord.durationStr || '-';
+
+    if (initialSummary) {
+      renderClassmatesBoard(initialSummary);
+    } else {
+      refreshClassmatesBoard();
+    }
+
+    if (postBoardInterval) clearInterval(postBoardInterval);
+    postBoardInterval = setInterval(refreshClassmatesBoard, 6000);
+  }
+
+  async function refreshClassmatesBoard() {
+    try {
+      const res = await fetch(`${EXAM_SCRIPT_URL}?action=class_summary`);
+      const data = await res.json();
+      if (data && data.status === 'success' && data.summary) {
+        renderClassmatesBoard(data.summary);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderClassmatesBoard(summary) {
+    const participants = summary.participants || [];
+    const topListEl = document.getElementById('topStudentsList');
+    topListEl.innerHTML = '';
+
+    const topStudents = (summary.topAbove17 && summary.topAbove17.length)
+      ? summary.topAbove17
+      : participants.filter(p => Number(p.score) > 17).sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 5);
+
+    if (!topStudents.length) {
+      topListEl.innerHTML = '<li class="empty-top">هنوز نفری با نمره بالاتر از ۱۷ ثبت نشده است.</li>';
+    } else {
+      topStudents.slice(0, 5).forEach((person, idx) => {
+        const li = document.createElement('li');
+        li.className = 'top-item';
+        li.innerHTML = `
+          <span><span class="rank-badge">${idx + 1}</span>${person.name}</span>
+          <span class="score-pill">${person.score} از ۲۰</span>
+        `;
+        topListEl.appendChild(li);
+      });
+    }
+
+    const ctx = document.getElementById('classmatesChart').getContext('2d');
+    if (classmatesChartInstance) classmatesChartInstance.destroy();
+    classmatesChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: participants.map(p => p.name),
+        datasets: [{
+          label: 'امتیاز ثبت‌شده (از ۲۰)',
+          data: participants.map(p => Number(p.score)),
+          backgroundColor: '#0d9488',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        scales: { x: { min: 0, max: 20, ticks: { stepSize: 2 } } }
+      }
+    });
+  }
+
+  /* پنل مدرس */
+  function openTeacherModal() {
+    const inp = document.getElementById('teacherPassInput');
+    inp.type = 'password';
+    inp.value = '';
+    document.getElementById('teacherModalError').innerText = '';
+    document.getElementById('teacherModal').style.display = 'flex';
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  function closeTeacherModal() {
+    document.getElementById('teacherModal').style.display = 'none';
+  }
+
+  function toggleTeacherPass() {
+    const inp = document.getElementById('teacherPassInput');
+    const btn = document.querySelector('.eye-btn');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      btn.innerText = 'مخفی';
+    } else {
+      inp.type = 'password';
+      btn.innerText = 'نمایش';
+    }
+  }
+
+  async function loginTeacher() {
+    const pass = document.getElementById('teacherPassInput').value;
+    if (!pass) {
+      document.getElementById('teacherModalError').innerText = 'رمز عبور را وارد کنید.';
+      return;
+    }
+
+    const btn = document.getElementById('teacherLoginBtn');
+    btn.disabled = true;
+    btn.innerText = 'در حال ورود...';
+
+    try {
+      const res = await fetch(`${EXAM_SCRIPT_URL}?action=login&pass=${encodeURIComponent(pass)}`);
+      const data = await res.json();
+      if (!data || data.status !== 'success') {
+        document.getElementById('teacherModalError').innerText = data && data.message ? data.message : 'رمز نادرست است.';
+        return;
+      }
+
+      if (postBoardInterval) clearInterval(postBoardInterval);
+      teacherPass = pass;
+      examRecords = data.records || [];
+      closeTeacherModal();
+
+      document.getElementById('startSection').style.display = 'none';
+      document.getElementById('examSection').style.display = 'none';
+      document.getElementById('examTopbar').style.display = 'none';
+      document.getElementById('postExamBoard').style.display = 'none';
+      document.getElementById('teacherPanel').style.display = 'block';
+
+      renderTeacherDashboard();
+    } catch (err) {
+      document.getElementById('teacherModalError').innerText = 'خطا در ارتباط با سرور.';
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'ورود';
+    }
+  }
+
+  function renderTeacherDashboard() {
+    const scores = examRecords.map(r => Number(r.score || 0));
+    const count = scores.length;
+    const avg = count ? (scores.reduce((a, b) => a + b, 0) / count).toFixed(2) : 0;
+    const max = count ? Math.max(...scores) : 0;
+    const above17Count = scores.filter(s => s > 17).length;
+
+    document.getElementById('kpiCount').innerText = count;
+    document.getElementById('kpiAvg').innerText = avg;
+    document.getElementById('kpiMax').innerText = max;
+    document.getElementById('kpiTopCount').innerText = above17Count;
+
+    const ctx = document.getElementById('teacherScoresChart').getContext('2d');
+    if (teacherChartInstance) teacherChartInstance.destroy();
+    teacherChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: examRecords.map(r => r.name),
+        datasets: [{
+          label: 'نمره دانش‌آموز (از ۲۰)',
+          data: scores,
+          backgroundColor: '#1e3a8a',
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { min: 0, max: 20, ticks: { stepSize: 2 } } }
+      }
+    });
+
+    const select = document.getElementById('studentSelect');
+    select.innerHTML = '';
+    if (!count) {
+      select.innerHTML = '<option value="">هنوز نتیجه‌ای ثبت نشده است</option>';
+      document.getElementById('studentTimeMeta').innerHTML = '';
+      document.getElementById('studentDetailBody').innerHTML = '';
+      renderQuestionAnalytics();
+      return;
+    }
+
+    examRecords.forEach((rec, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${rec.name} — نمره: ${rec.score} از ۲۰`;
+      select.appendChild(opt);
+    });
+
+    renderStudentDetail();
+    renderQuestionAnalytics();
+  }
+
+  function parseAnswersString(str) {
+    const parsed = {};
+    String(str || '').split(',').forEach(pair => {
+      const [qid, val] = pair.split(':');
+      if (qid) parsed[qid] = Number(val);
+    });
+    return parsed;
+  }
+
+  function renderStudentDetail() {
+    const idx = Number(document.getElementById('studentSelect').value);
+    const rec = examRecords[idx];
+    const metaEl = document.getElementById('studentTimeMeta');
+    const tbody = document.getElementById('studentDetailBody');
+    tbody.innerHTML = '';
+    if (!rec) {
+      metaEl.innerHTML = '';
+      return;
+    }
+
+    metaEl.innerHTML = `
+      <div><strong>زمان ورود:</strong> ${formatFaDateTime(rec.startTime)}</div>
+      <div><strong>زمان پایان:</strong> ${formatFaDateTime(rec.endTime)}</div>
+      <div><strong>مدت‌زمان سپری‌شده:</strong> ${rec.duration || '-'}</div>
+      <div><strong>خروج از تب:</strong> ${rec.tabSwitches || 0} بار</div>
+    `;
+
+    const parsed = parseAnswersString(rec.answers);
+    const letters = ['الف', 'ب', 'ج', 'د'];
+
+    QUESTION_BANK.forEach((q, i) => {
+      const chosenIdx = parsed[q.id];
+      const chosenText = (chosenIdx >= 0 && q.opts[chosenIdx] !== undefined)
+        ? `${letters[chosenIdx]}) ${q.opts[chosenIdx]}`
+        : 'بی‌پاسخ';
+      const correctText = `${letters[q.ans]}) ${q.opts[q.ans]}`;
+      const isRight = chosenIdx === q.ans;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${q.q}</td>
+        <td>${chosenText}</td>
+        <td>${correctText}</td>
+        <td><span class="${isRight ? 'tag-ok' : 'tag-bad'}">${isRight ? 'درست (۱)' : 'غلط (۰)'}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderQuestionAnalytics() {
+    const tbody = document.getElementById('questionStatsBody');
+    tbody.innerHTML = '';
+    const totalStudents = examRecords.length;
+    const allParsed = examRecords.map(r => parseAnswersString(r.answers));
+
+    QUESTION_BANK.forEach((q, i) => {
+      let correctCount = 0;
+      allParsed.forEach(p => {
+        if (p[q.id] === q.ans) correctCount++;
+      });
+      const pct = totalStudents > 0 ? Math.round((correctCount / totalStudents) * 100) : 0;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>سوال ${i + 1}</td>
+        <td>${q.q}</td>
+        <td><strong>${pct}%</strong> (${correctCount} از ${totalStudents})</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportCSV() {
+    if (!examRecords.length) {
+      alert('داده‌ای برای خروجی گرفتن وجود ندارد.');
+      return;
+    }
+    const headers = ['نام و نام خانوادگی', 'نمره از ۲۰', 'زمان ورود', 'زمان پایان', 'مدت زمان', 'تعداد خروج از تب'];
+    const rows = examRecords.map(r => [
+      `"${String(r.name).replace(/"/g, '""')}"`,
+      r.score,
+      `"${formatFaDateTime(r.startTime)}"`,
+      `"${formatFaDateTime(r.endTime)}"`,
+      `"${r.duration || ''}"`,
+      r.tabSwitches || 0
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'photoshop_exam_results.csv';
+    link.click();
+  }
+
+  async function clearExamResults() {
+    if (!teacherPass) return;
+    if (!confirm('آیا از پاک شدن تمام نمرات ثبت‌شده در گوگل شیت اطمینان دارید؟')) return;
+
+    try {
+      const res = await fetch(`${EXAM_SCRIPT_URL}?action=reset&pass=${encodeURIComponent(teacherPass)}`);
+      const data = await res.json();
+      if (data && data.status === 'success') {
+        examRecords = [];
+        renderTeacherDashboard();
+        alert(data.message);
+      } else {
+        alert(data && data.message ? data.message : 'خطا در پاک‌سازی');
+      }
+    } catch {
+      alert('خطا در ارتباط با سرور.');
+    }
+  }
+</script>
+
+</body>
+</html>
