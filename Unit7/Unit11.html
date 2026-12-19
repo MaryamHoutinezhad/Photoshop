@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142847">
+<title>فیلترها و Action | درسنامه تعاملی پایه یازدهم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17243b;--muted:#5d6b84;--navy:#142b4f;--blue:#2f5d9e;
+  --violet:#7460b4;--teal:#12857d;--bg:#f2f5fb;--card:#ffffff;
+  --line:#e2e8f2;--green:#14834a;--gold:#b1781f;--red:#b23a3a;
+  --shadow:0 8px 22px rgba(20,40,75,.07);
+  --shadow-sm:0 3px 10px rgba(20,40,75,.05);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Vazirmatn,Tahoma,system-ui,sans-serif;
+  line-height:1.9;font-size:15px;overflow-x:hidden;
+}
+img{max-width:100%;height:auto}
+button,input{font-family:inherit}
+
+/* ===== Progress bars ===== */
+.progress-wrap{position:fixed;top:0;right:0;left:0;height:4px;background:#dde4ef;z-index:200}
+.progress-scroll{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#4fb3a6);transition:width .1s linear}
+.progress-study{position:fixed;top:4px;right:0;left:0;height:3px;background:#eef1f7;z-index:199}
+.progress-study > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7460b4,#b49bea);transition:width .3s ease}
+
+/* ===== Header ===== */
+header{
+  background:linear-gradient(135deg,#122544 0%,#24406e 55%,#5d4f96 100%);
+  color:#fff;padding:38px 16px 26px;position:relative;overflow:hidden;
+}
+.hero{max-width:1100px;margin:auto}
+.eyebrow{font-size:.72rem;color:#cdd9f2;background:rgba(255,255,255,.1);
+  display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18)}
+.hero h1{font-size:clamp(1.2rem,4.2vw,2.1rem);line-height:1.5;margin:10px 0 8px;font-weight:800}
+.teacher{font-weight:600;color:#e7edfb;font-size:.86rem}
+.hero p{max-width:680px;color:#dbe4f5;margin:8px 0 0;font-size:.85rem;line-height:1.85}
+
+/* ===== Layout ===== */
+.layout{max-width:1140px;margin:18px auto;padding:0 12px;display:grid;
+  grid-template-columns:230px minmax(0,1fr);gap:18px}
+
+/* ===== Sidebar (desktop only) ===== */
+.sidebar{
+  position:sticky;top:50px;align-self:start;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:12px;
+  box-shadow:var(--shadow);max-height:calc(100vh - 70px);overflow:auto;
+}
+.sidebar h3{margin:0 0 8px;font-size:.88rem;color:var(--navy)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{
+  display:flex;align-items:center;gap:7px;color:#54627b;text-decoration:none;
+  padding:7px 9px;border-radius:8px;font-size:.82rem;transition:.2s;border:1px solid transparent;
+}
+.nav a::before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#c5cfdf;transition:.2s}
+.nav a:hover{background:#eef3fb;color:var(--blue)}
+.nav a.active{background:linear-gradient(100deg,#edf4ff,#f3f0fc);border-color:#dde6f5;color:#244b83;font-weight:700}
+.nav a.active::before{background:var(--teal);box-shadow:0 0 0 2px #d7efe9}
+.summary{font-size:.74rem;color:var(--muted);margin-top:10px;border-top:1px solid var(--line);padding-top:8px;line-height:1.8}
+.summary b{color:var(--teal)}
+
+/* ===== Mobile menu button + drawer ===== */
+.menu-btn{
+  display:none;position:fixed;bottom:16px;left:16px;z-index:150;
+  width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--blue);color:#fff;font-size:1.4rem;
+  box-shadow:0 6px 18px rgba(47,93,158,.4);
+  align-items:center;justify-content:center;
+}
+.drawer-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(15,25,45,.5);z-index:160;
+  opacity:0;transition:opacity .25s;
+}
+.drawer-backdrop.show{display:block;opacity:1}
+.drawer{
+  display:none;position:fixed;bottom:0;right:0;left:0;z-index:170;
+  background:#fff;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+  max-height:75vh;overflow:auto;box-shadow:0 -10px 30px rgba(15,25,45,.25);
+  transform:translateY(100%);transition:transform .3s ease;
+}
+.drawer.show{display:block;transform:translateY(0)}
+.drawer h3{margin:0 0 10px;font-size:.95rem;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.drawer h3 button{background:none;border:0;font-size:1.3rem;color:var(--muted);cursor:pointer;padding:4px 8px}
+.drawer .nav a{font-size:.9rem;padding:9px 10px;background:#f6f8fc;margin-bottom:3px;border:1px solid #eef2f8}
+.drawer .summary{margin-top:10px}
+
+/* ===== Main ===== */
+main{min-width:0}
+.station{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px 13px;margin-bottom:14px;box-shadow:var(--shadow);
+  scroll-margin-top:12px;
+}
+.station h2{
+  font-size:1.05rem;margin:0 0 10px;color:var(--navy);
+  display:flex;align-items:flex-start;gap:8px;line-height:1.7;
+}
+.num{
+  display:inline-grid;place-items:center;width:28px;height:28px;min-width:28px;
+  background:#eaf0fa;color:var(--blue);border-radius:9px;font-size:.82rem;font-weight:700;
+  margin-top:2px;
+}
+.station h3{font-size:.95rem;color:#33507e;margin:14px 0 6px;line-height:1.7}
+.station p{margin:6px 0;font-size:.88rem;line-height:1.9}
+.station ul,.station ol{padding-right:18px;margin:6px 0}
+.station li{margin:4px 0;font-size:.86rem;line-height:1.85}
+.station b, .station strong{color:#22375c}
+
+/* ===== Callouts ===== */
+.callout{
+  border-right:3px solid var(--teal);background:#eef8f6;
+  padding:9px 11px;border-radius:9px;margin:10px 0;font-size:.85rem;line-height:1.85;
+}
+.callout.warn{border-color:#cf9a3c;background:#fdf7e9}
+.callout.info{border-color:var(--violet);background:#f3f0fb}
+.callout strong{display:block;margin-bottom:3px;color:#1e3a5f}
+
+/* ===== Grid / Mini cards (2 columns on mobile) ===== */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(min-width:720px){.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.mini{
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfcff;
+  font-size:.82rem;line-height:1.8;transition:.2s;
+}
+.mini strong{color:#2c4774;display:block;margin-bottom:2px;font-size:.86rem}
+.mini:hover{border-color:#c9d6ea;box-shadow:var(--shadow-sm)}
+
+/* ===== Accordion / filter categories ===== */
+.fcat{border:1px solid var(--line);border-radius:11px;margin:10px 0;overflow:hidden;background:#fcfdff}
+.fcat summary{
+  cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;color:#243b62;
+  font-size:.88rem;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(100deg,#f3f7fe,#f7f4fd);
+}
+.fcat summary::-webkit-details-marker{display:none}
+.fcat summary::after{content:"⌄";font-size:1.1rem;color:var(--blue);transition:.25s}
+.fcat[open] summary::after{transform:rotate(180deg)}
+.fcat .fcat-body{padding:9px 10px}
+
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.8rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+th{background:#edf1f8;color:#2f4a75;font-weight:700}
+tbody tr:nth-child(even){background:#fafbfe}
+@media(max-width:600px){
+  table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  th,td{min-width:120px}
+}
+
+/* ===== Complete button ===== */
+.complete{
+  margin-top:12px;border-top:1px solid var(--line);padding-top:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.status{font-size:.76rem;color:var(--muted)}
+.done{
+  border:1px solid #cbd6e5;background:#fff;color:#40516c;border-radius:9px;
+  padding:8px 12px;cursor:pointer;font-size:.82rem;min-height:40px;
+  display:inline-flex;align-items:center;gap:6px;transition:.2s;touch-action:manipulation;
+}
+.done:hover{border-color:var(--teal)}
+.done[aria-pressed="true"]{
+  background:#e8f7ee;color:var(--green);border-color:#a5dcbb;font-weight:700;
+}
+
+/* ===== Quiz ===== */
+.quiz-q{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fcfdff}
+.quiz-q p{font-weight:600;margin:0 0 7px;font-size:.86rem;line-height:1.85}
+.choices{display:flex;gap:18px;flex-wrap:wrap}
+.choices label{cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:.85rem;padding:3px 0}
+.choices input{width:17px;height:17px;accent-color:var(--teal)}
+.feedback{font-size:.78rem;margin-top:6px;min-height:1.3em;color:var(--muted);line-height:1.8}
+.feedback.ok{color:var(--green)}
+.feedback.no{color:#b45309}
+input[type=text]{
+  border:1px solid #cfd8e6;border-radius:9px;padding:9px 11px;width:100%;
+  max-width:400px;background:#fff;font-size:16px;min-height:44px;
+}
+label[for=student]{font-size:.82rem;color:#3b4f73;font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.primary,.secondary{
+  border:0;border-radius:9px;padding:9px 14px;cursor:pointer;font-size:.85rem;
+  min-height:44px;touch-action:manipulation;transition:.2s;
+}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:#254d86}
+.secondary{background:#e9eef7;color:#31486d}
+.secondary:hover{background:#dde5f2}
+.result{
+  margin-top:12px;padding:11px;border-radius:10px;background:#edf8f6;
+  display:none;font-size:.86rem;line-height:1.9;border:1px solid #cdeae3;
+}
+.footer{text-align:center;color:#7a869c;padding:16px 10px;font-size:.76rem}
+
+/* ===== Responsive ===== */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;gap:12px;margin:12px auto}
+  .sidebar{display:none}
+  .menu-btn{display:flex}
+  .station{padding:12px}
+}
+@media(max-width:600px){
+  header{padding:28px 14px 20px}
+  .hero h1{font-size:1.18rem}
+  .hero p{font-size:.8rem}
+  .teacher{font-size:.8rem}
+  .layout{padding:0 10px;margin:10px auto}
+  .station{padding:11px 10px;border-radius:12px}
+  .station h2{font-size:.96rem}
+  .num{width:25px;height:25px;min-width:25px;font-size:.76rem}
+  .station h3{font-size:.88rem}
+  .station p,.station li{font-size:.82rem}
+  .station ul,.station ol{padding-right:16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mini{padding:8px 9px;font-size:.76rem}
+  .mini strong{font-size:.8rem}
+  .callout{padding:8px 10px;font-size:.8rem}
+  .complete{align-items:stretch;gap:7px}
+  .done{width:100%;justify-content:center;font-size:.82rem}
+  .quiz-q{padding:9px}
+  .quiz-q p{font-size:.82rem}
+  .actions{display:grid;grid-template-columns:1fr;gap:7px}
+  .actions button{width:100%}
+  .footer{font-size:.7rem;padding:12px 8px}
+  .fcat summary{font-size:.82rem;padding:8px 10px}
+  .fcat .fcat-body{padding:7px 9px}
+}
+@media(max-width:360px){
+  .hero h1{font-size:1.05rem}
+  .station{padding:10px 9px}
+  .station h2{font-size:.9rem}
+  .grid{grid-template-columns:1fr}
+}
+@media print{
+  .sidebar,.progress-wrap,.progress-study,.complete,.actions,.teacher,.menu-btn,.drawer,.drawer-backdrop{display:none!important}
+  body{background:#fff;font-size:11px}
+  .layout{display:block;max-width:none}
+  .station{box-shadow:none;break-inside:avoid;border-color:#ccc}
+  header{background:#24395d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fcat:not([open]) .fcat-body{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div class="progress-scroll" id="progressScroll"></div></div>
+<div class="progress-study"><i id="progressStudy"></i></div>
+
+<header>
+  <div class="hero">
+    <div class="eyebrow">تولید محتوای الکترونیکی · پایه یازدهم · واحد کار یازدهم</div>
+    <h1>فیلترها و Action در فتوشاپ</h1>
+    <div class="teacher">طراح آموزشی و مدرس: دکتر مریم هوتی نژاد</div>
+    <p>درس‌نامه تعاملی ایستگاه‌به‌ایستگاه؛ از شناخت گروه‌های فیلتری و ابزارهای Liquify تا فیلترهای محوکننده، واضح‌کننده، اعوجاج‌دهنده، پیکسلی، سبکی و نوری، و در پایان ضبط و اجرای عملیات تکراری با Action.</p>
+  </div>
+</header>
+
+<!-- Mobile menu button -->
+<button class="menu-btn" id="menuBtn" aria-label="فهرست ایستگاه‌ها">☰</button>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="drawer">
+  <h3>فهرست ایستگاه‌ها <button id="closeDrawer" aria-label="بستن">✕</button></h3>
+  <nav class="nav" id="navMobile"></nav>
+  <div class="summary"><b class="doneCount">۰</b> از ۱۲ ایستگاه مطالعه شده</div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>فهرست ایستگاه‌ها</h3>
+    <nav class="nav" id="navDesktop">
+      <a href="#s1">۱. اهداف و آشنایی</a>
+      <a href="#s2">۲. نکات مهم فیلترها</a>
+      <a href="#s3">۳. فیلتر Liquify</a>
+      <a href="#s4">۴. گروه Blur (محوکننده)</a>
+      <a href="#s5">۵. گروه Sharpen (واضح‌کننده)</a>
+      <a href="#s6">۶. گروه Distort (اعوجاج)</a>
+      <a href="#s7">۷. گروه Pixelate (پیکسلی)</a>
+      <a href="#s8">۸. گروه Stylize (سبکی)</a>
+      <a href="#s9">۹. گروه Render (نور و ابر)</a>
+      <a href="#s10">۱۰. Action و ضبط عملیات</a>
+      <a href="#s11">۱۱. جمع‌بندی و تمرین</a>
+      <a href="#quiz">۱۲. خودارزیابی</a>
+    </nav>
+    <div class="summary"><b class="doneCount">۰</b> از ۱۲ ایستگاه مطالعه شده</div>
+  </aside>
+
+  <main>
+
+  <section class="station" id="s1">
+    <h2><span class="num">۱</span> اهداف رفتاری و آشنایی با فیلترها</h2>
+    <p>فیلترها در فتوشاپ به افکت‌ها و جلوه‌های ویژه‌ای گفته می‌شود که بر روی تصاویر یا بخشی از آن می‌توان پیاده‌سازی کرد. برای استفاده بهتر و راحت‌تر، فیلترها به صورت طبقه‌بندی‌شده در گروه‌های مختلفی تقسیم‌بندی شده‌اند که هر یک از این گروه‌ها عملیات ویژه و خاصی را انجام می‌دهند.</p>
+    <div class="callout info">
+      <strong>در پایان این واحد کار انتظار می‌رود:</strong>
+      <ul>
+        <li>انواع گروه‌های فیلتری در فتوشاپ را نام ببرید.</li>
+        <li>تفاوت بین فیلترها و ابزارهای مشابه را بیان کنید.</li>
+        <li>با فیلتر Liquify عملیات تغییر شکل انجام دهید.</li>
+        <li>کاربرد فیلتر Smart Blur را توضیح دهید.</li>
+        <li>کاربرد ویژه فیلتر UnSharp Mask را بیان کنید.</li>
+        <li>با فیلتر Lighting Effects یک تصویر را نورپردازی کنید.</li>
+        <li>فیلتر Lens Flare را بر روی یک تصویر اعمال کنید.</li>
+        <li>کاربرد Actionها را شرح دهید.</li>
+        <li>Actionهای پیش‌ساخته فتوشاپ را بر روی یک تصویر اعمال کنید.</li>
+        <li>به صورت عملی یک سری از عملیات انجام‌شده در فتوشاپ را به صورت Action درآورید.</li>
+      </ul>
+    </div>
+    <p>از مهم‌ترین گروه‌های فیلتری می‌توان به <b>فیلترهای هنری، فیلترهای محوکننده، واضح‌کننده، پیکسلی، بافتی</b> و بسیاری موارد مشابه دیگر اشاره کرد که در این واحد با تعدادی از آن‌ها آشنا می‌شوید.</p>
+    <div class="callout warn"><strong>یادآوری:</strong> فیلترها می‌توانند بر کل تصویر یا بخش انتخاب‌شده‌ای از تصویر اعمال گردند؛ نتیجه به نوع فیلتر، محدوده انتخاب و تنظیمات آن بستگی دارد.</div>
+    <div class="complete">
+      <span class="status">پس از مطالعه، ایستگاه را علامت بزنید.</span>
+      <button class="done" data-id="s1">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s2">
+    <h2><span class="num">۲</span> نکات مهم در مورد استفاده از فیلترها</h2>
+    <ol>
+      <li>فیلترها در فتوشاپ می‌توانند بر کل تصویر یا بخش انتخاب‌شده‌ای از تصویر اعمال گردند.</li>
+      <li>تفاوت فیلترها با دستورات مشابه در جعبه ابزار آن است که فیلترها به‌صورت <b>یکدست و یکنواخت</b> بر تصویر یا بخشی از آن اعمال می‌شوند، درحالی‌که ابزار چنین حالتی را ایجاد نمی‌کند؛ به‌عنوان مثال نتیجه انجام عملیات با فیلتر Blur و ابزار Blur را مقایسه کنید.</li>
+      <li>از آن‌جایی که عملیات فیلترها در حافظه <b>RAM</b> انجام می‌گیرد، برای انجام بهینه می‌توانید از دستور <b>Edit &gt; Purge &gt; All</b> ابتدا حافظه RAM را پاک کرده و سپس فیلتر موردنظر را اعمال کنید.</li>
+      <li>برخی فیلترها در مدهای رنگی خاص اعمال می‌شوند؛ کار کردن با بعضی مدهای رنگی باعث فعال‌شدن فیلترهای خاص و غیرفعال‌شدن تعدادی دیگر می‌شود. مثلاً اگر مد تصویر را روی <b>CMYK</b> قرار دهید، تعدادی از گروه‌های فیلتری غیرفعال می‌شوند. <b>پرسش:</b> در کدام مد فتوشاپ کلیه فیلترها غیرفعال‌اند؟ (پاسخ: مد Bitmap)</li>
+      <li>فیلترها علاوه بر اعمال بر کل کانال‌های تصویر، امکان اجرا بر <b>یک یا چند کانال رنگی خاص</b> را نیز دارند که در این حالت نتایج متفاوتی نسبت به اعمال بر کل کانال‌ها ایجاد می‌شود.</li>
+      <li>اگر فیلترها را به‌صورت <b>Smart Object</b> اعمال کنید، فیلترها به صورت <b>غیرتخریبی</b> بر تصویر اعمال شده و هر زمان می‌توانید آن‌ها را تغییر دهید یا حذف کنید. برای این منظور دستور <b>Convert to Smart Filters</b> را اجرا کنید؛ در این حالت یک مربع کوچک در گوشه سمت راست و پایین لایه ایجاد می‌شود. برای حذف فیلتر نیز با کلیک راست بر روی نشانگر جلوی اسم لایه، گزینه <b>Clear Smart Filters</b> را اجرا کنید.</li>
+    </ol>
+    <div class="callout"><strong>نکته کلیدی:</strong> قبل از اعمال فیلترهای مهم، نگهداری نسخه اصلی یا تبدیل لایه به Smart Object، امکان بازگشت و ویرایش غیرویرانگر را افزایش می‌دهد.</div>
+    <div class="complete">
+      <span class="status">تفاوت اعمال معمولی و Smart Filter را به خاطر بسپارید.</span>
+      <button class="done" data-id="s2">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s3">
+    <h2><span class="num">۳</span> فیلتر Liquify؛ تغییر شکل تصویر</h2>
+    <p>فیلتر Liquify تا حدودی شبیه ابزار <b>Smudge</b> عمل می‌کند اما امکانات و قابلیت‌های آن بسیار قوی‌تر از این ابزار است. این فیلتر قدرتمند به تصویر حالت مایع داده به‌طوری‌که توسط ابزارهای موجود در این فیلتر می‌توان پیکسل‌ها را مانند یک مایع به حرکت درآورد. کاربرد ویژه این ابزار برای <b>کشیدن و جابه‌جا کردن پیکسل‌ها</b> و به طور کلی ایجاد <b>تصاویر کاریکاتوری</b> در محیط فتوشاپ است.</p>
+    <details class="fcat" open>
+      <summary>ابزارهای فیلتر Liquify</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Forward Warp Tool</strong>برای جابجایی پیکسل‌ها؛ به تصویر حالت خمیری داده و با حرکت مکان‌نما، پیکسل‌ها نیز کشیده می‌شوند.</div>
+          <div class="mini"><strong>Reconstruct Tool</strong>عکس ابزار Warp؛ نقاط جابه‌جا شده را به حالت اول بازمی‌گرداند.</div>
+          <div class="mini"><strong>Smooth Tool</strong>ناحیه‌های تغییرکرده را کمی نرم می‌کند.</div>
+          <div class="mini"><strong>Twirl Clockwise</strong>چرخش بخشی از تصویر در جهت عقربه‌های ساعت؛ با <b>Alt</b> برخلاف عقربه‌ها.</div>
+          <div class="mini"><strong>Pucker Tool</strong>پیکسل‌ها را به سمت مرکز اشاره‌گر جمع کرده و فرورفتگی ایجاد می‌کند.</div>
+          <div class="mini"><strong>Bloat Tool</strong>عکس ابزار قبل؛ ناحیه زیر مکان‌نما را برجسته و برآمده می‌کند.</div>
+          <div class="mini"><strong>Push Left Tool</strong>حرکت ابزار از بالا به پایین پیکسل‌ها را به راست و از پایین به بالا به چپ می‌راند.</div>
+          <div class="mini"><strong>Freeze Mask Tool</strong>ناحیه‌ای را از تغییرات Liquify محافظت می‌کند؛ با درگ، ماسک رنگی ایجاد می‌شود.</div>
+          <div class="mini"><strong>Thaw Mask Tool</strong>عکس ابزار فوق؛ ناحیه محافظت‌شده را آزاد می‌کند.</div>
+          <div class="mini"><strong>Face Tool</strong>خطوط اطراف صورت و اجزای چهره را خودکار قرار می‌دهد و امکان تغییر می‌دهد.</div>
+          <div class="mini"><strong>Zoom و Hand</strong>جابجایی و بزرگ‌نمایی و کوچک‌نمایی تصویر.</div>
+        </div>
+        <p><b>پرسش کتاب:</b> در حرکت افقی از چپ به راست و برعکس چه اتفاقی می‌افتد؟ (پاسخ: پیکسل‌ها به سمت بالا یا پایین جابه‌جا می‌شوند.)</p>
+      </div>
+    </details>
+    <div class="callout info"><strong>کاربرد عملی:</strong> اندازه و فشار قلم‌مو را متناسب با ناحیه انتخاب کنید؛ تغییرات را تدریجی انجام دهید و در صورت نیاز با Reconstruct به حالت قبلی برگردید. برای محافظت از قسمت‌های حساس از Freeze Mask استفاده کنید.</div>
+    <div class="complete">
+      <span class="status">نام و عملکرد ابزارهای اصلی Liquify را مرور کنید.</span>
+      <button class="done" data-id="s3">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s4">
+    <h2><span class="num">۴</span> فیلترهای محوکننده یا Blur</h2>
+    <p>این سری فیلترها همان‌طور که از نام آن‌ها پیداست، کاربرد ویژه‌شان در تصاویری است که از <b>کنتراست بالایی</b> برخوردار بوده و دارای اختلاف رنگ زیادی هستند؛ می‌توانند از اختلاف رنگ کم کرده و تصویر را محو و نرم نمایند.</p>
+    <div class="callout warn"><strong>تفاوت ابزار Blur با فیلتر آن:</strong> ابزار Blur عمل محو را در محدوده موردنظر <b>یکنواخت</b> انجام نمی‌دهد؛ در حالی که فیلتر Blur این کار را به صورت <b>یکنواخت</b> انجام می‌دهد.</div>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Blur (محوکننده)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Blur</strong>محو کردن تصویر یا محدوده‌ای از آن به صورت هموار.</div>
+          <div class="mini"><strong>Blur More</strong>محو بیشتر نسبت به Blur؛ با هر بار اجرا محوشدگی بیشتر می‌شود.</div>
+          <div class="mini"><strong>Box Blur</strong>مبنای محوشدگی بر اساس میانگین پیکسل‌های مجاور.</div>
+          <div class="mini"><strong>Gaussian Blur</strong>سرعت بیشتر در محو کردن و دارای پنجره تنظیمات شعاع پیکسلی؛ پیکسل‌های محو در حد وسط دو رنگ قرار می‌گیرند.</div>
+          <div class="mini"><strong>Lens Blur</strong>شبیه‌سازی محوشدگی لنز عکاسی؛ بهترین گزینه برای عمق صحنه و عمق میدان.</div>
+          <div class="mini"><strong>Radial Blur</strong>در دو حالت <b>Spin</b> (چرخشی) و <b>Zoom</b> (شعاعی)؛ پارامترهای Amount (۱ تا ۱۰۰) و Quality (Draft, Good, Best).</div>
+          <div class="mini"><strong>Shape Blur</strong>محو بر مبنای شکل انتخابی کاربر و شعاع محدوده.</div>
+          <div class="mini"><strong>Smart Blur</strong>محو هوشمند بجز لبه‌ها و کناره‌ها؛ مناسب برای گرفتن چین و چروک صورت.</div>
+          <div class="mini"><strong>Motion Blur</strong>شبیه‌سازی جلوه حرکت در یک جهت؛ خطوط ناشی از حرکت سوژه.</div>
+          <div class="mini"><strong>Surface Blur</strong>رفع نویز و دانه‌دانه شدن تصاویر اسکن‌شده یا موبایل با محوشدگی.</div>
+        </div>
+      </div>
+    </details>
+    <div class="callout info"><strong>Blur Gallery:</strong> گروه دیگری از فیلترهای محوکننده با قابلیت کنترل بیشتر؛ با کلیک در نقاط مختلف تصویر، نقاط مستقل تنظیم محوشدگی ایجاد می‌شود.</div>
+    <div class="callout warn"><strong>پرسش کتاب:</strong> تفاوت ابزار Blur و فیلترهای گروه Blur؟ (پاسخ: عمل محو در ابزار یکنواخت نیست، اما در فیلتر یکنواخت است.)</div>
+    <div class="callout"><strong>مقایسه مهم:</strong> Motion Blur حس حرکت؛ Radial Blur چرخش یا زوم؛ Lens Blur عمق میدان؛ Smart Blur حفظ لبه‌ها؛ Surface Blur کاهش نویز نواحی هموار.</div>
+    <div class="complete">
+      <span class="status">کاربرد هر نوع Blur را با مثال ذهنی مرور کنید.</span>
+      <button class="done" data-id="s4">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s5">
+    <h2><span class="num">۵</span> فیلترهای واضح‌کننده یا Sharpen</h2>
+    <p>این دسته از فیلترها مخالف فیلترهای Blur عمل می‌کنند؛ با آن‌ها می‌توان وضوح تصویر یا افزایش Contrast تصویر را انجام داد.</p>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Sharpen (واضح‌کننده)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Sharpen</strong>افزایش وضوح تصویر.</div>
+          <div class="mini"><strong>Sharpen More</strong>وضوح بیشتری نسبت به Sharpen؛ دقیقاً دو برابر آن عمل می‌کند.</div>
+          <div class="mini"><strong>Sharpen Edges</strong>وضوح بیشتر روی لبه‌ها، کناره‌ها و مرزهای تصویر.</div>
+          <div class="mini"><strong>UnSharp Mask</strong>تکنیک قدیمی صنعت چاپ؛ بهترین راه واضح کردن تصویر؛ تنظیمات Amount، Radius و Threshold.</div>
+        </div>
+      </div>
+    </details>
+    <div class="callout"><strong>نکته:</strong> واضح‌سازی بیش از اندازه هاله و نویز اطراف لبه‌ها ایجاد می‌کند. Amount شدت اثر، Radius پهنای ناحیه اثر و Threshold آستانه اعمال تغییر را کنترل می‌کند.</div>
+    <div class="complete">
+      <span class="status">تفاوت Sharpen، Sharpen More و UnSharp Mask را بدانید.</span>
+      <button class="done" data-id="s5">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s6">
+    <h2><span class="num">۶</span> فیلترهای گروه Distort؛ اعوجاج و تغییر هندسه</h2>
+    <p>فیلترهای Distort تغییرات مکانی و هندسی در تصویر ایجاد می‌کنند؛ مانند خم‌کردن، کشیدن، پیچاندن یا جابه‌جایی پیکسل‌ها.</p>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Distort (اعوجاج)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Displace</strong>جابجایی پیکسل‌ها بر اساس نقشه جابه‌جایی.</div>
+          <div class="mini"><strong>Pinch</strong>جمع کردن تصویر به سمت مرکز.</div>
+          <div class="mini"><strong>Spherize</strong>جلوه کروی و برجسته یا فرورفته.</div>
+          <div class="mini"><strong>ZigZag</strong>موج‌های زیگزاگی حول مرکز یا ناحیه انتخابی.</div>
+          <div class="mini"><strong>Shear</strong>کشیدن تصویر در راستای افقی یا عمودی؛ حالت برشی.</div>
+          <div class="mini"><strong>Twirl</strong>چرخش پیکسل‌ها حول یک نقطه؛ جلوه گردابی.</div>
+        </div>
+      </div>
+    </details>
+    <div class="complete">
+      <span class="status">به خاطر بسپارید: این گروه شکل و موقعیت پیکسل‌ها را تغییر می‌دهد.</span>
+      <button class="done" data-id="s6">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s7">
+    <h2><span class="num">۷</span> فیلترهای گروه Pixelate؛ تبدیل به پیکسل‌ها</h2>
+    <p>فیلترهای Pixelate تصویر را به واحدهای درشت‌تر یا الگوهای نقطه‌ای و موزاییکی تبدیل می‌کنند.</p>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Pixelate (پیکسلی)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Crystallize</strong>تقسیم تصویر به ناحیه‌های چندضلعی شبیه بلور.</div>
+          <div class="mini"><strong>Mosaic</strong>تبدیل تصویر به خانه‌های مربعی یا کاشی‌مانند.</div>
+          <div class="mini"><strong>Pointillize</strong>بازسازی تصویر با نقاط رنگی شبیه نقطه‌چینی.</div>
+        </div>
+        <div class="callout info"><strong>نکته:</strong> هرچه واحدها درشت‌تر باشند، تصویر انتزاعی‌تر و جزئیات کمتر می‌شود.</div>
+      </div>
+    </details>
+    <div class="complete">
+      <span class="status">تفاوت موزاییک، بلور و نقطه‌چینی را تشخیص دهید.</span>
+      <button class="done" data-id="s7">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s8">
+    <h2><span class="num">۸</span> فیلترهای گروه Stylize؛ جلوه‌های سبکی</h2>
+    <p>این گروه برای ایجاد جلوه‌های هنری و تغییر ظاهر لبه‌ها و بافت تصویر استفاده می‌شود.</p>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Stylize (سبکی و هنری)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Find Edges</strong>پیدا و برجسته کردن لبه‌ها و مرزهای اجسام.</div>
+          <div class="mini"><strong>Trace Contour</strong>مشخص کردن خطوط پیرامونی و هم‌تراز روشنایی.</div>
+          <div class="mini"><strong>Wind</strong>جلوه وزش باد و کشیده‌شدن پیکسل‌ها در یک جهت.</div>
+          <div class="mini"><strong>Emboss</strong>جلوه برجسته‌کاری و عمق سطحی با سایه و روشنایی.</div>
+          <div class="mini"><strong>Diffuse</strong>پراکنده‌کردن پیکسل‌ها برای سطح پخش و نرم.</div>
+          <div class="mini"><strong>Extrude</strong>نمایش بخش‌هایی از تصویر به شکل حجم‌های سه‌بعدی.</div>
+        </div>
+      </div>
+    </details>
+    <div class="complete">
+      <span class="status">کاربرد جلوه‌های هنری این گروه را مرور کنید.</span>
+      <button class="done" data-id="s8">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s9">
+    <h2><span class="num">۹</span> فیلترهای گروه Render؛ ایجاد نور و ابر</h2>
+    <p>فیلترهای Render جلوه‌های جدیدی مانند نور، ابر و زمینه‌های تصویری تولید می‌کنند.</p>
+    <details class="fcat" open>
+      <summary>فیلترهای گروه Render (نور و ابر)</summary>
+      <div class="fcat-body">
+        <div class="grid">
+          <div class="mini"><strong>Clouds</strong>ایجاد طرحی شبیه ابر با رنگ‌های زمینه و پیش‌زمینه.</div>
+          <div class="mini"><strong>Difference Clouds</strong>جلوه ابرگونه متضادتر و متنوع‌تر.</div>
+          <div class="mini"><strong>Lens Flare</strong>شبیه‌سازی بازتاب و درخشش نور لنز؛ جایگاه و شدت قابل تنظیم.</div>
+          <div class="mini"><strong>Lighting Effects</strong>افزودن و تنظیم منابع نور و نورپردازی روی تصویر.</div>
+        </div>
+        <div class="callout"><strong>نکته آزمونی:</strong> Lighting Effects برای نورپردازی و Lens Flare برای شبیه‌سازی بازتاب یا درخشش نور لنز به کار می‌رود.</div>
+      </div>
+    </details>
+    <div class="complete">
+      <span class="status">دو فیلتر نوری مهم را از هم تفکیک کنید.</span>
+      <button class="done" data-id="s9">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s10">
+    <h2><span class="num">۱۰</span> آشنایی با Action؛ ضبط و اجرای عملیات</h2>
+    <p>اگر در فتوشاپ کارهایی را به‌صورت تکراری انجام می‌دهید، می‌توانید مجموعه دستورها را در قالب <b>Action</b> ضبط کنید تا بعداً با اجرای آن، همان مراحل به‌طور خودکار تکرار شوند.</p>
+    <details class="fcat" open>
+      <summary>مفاهیم اصلی و روش ساخت Action</summary>
+      <div class="fcat-body">
+        <h3>مفاهیم اصلی</h3>
+        <ul>
+          <li><b>Action:</b> مجموعه‌ای از فرمان‌ها و عملیات ضبط‌شده.</li>
+          <li><b>Actions Panel:</b> پنلی برای ساخت، سازمان‌دهی، ضبط و اجرای Actionها.</li>
+          <li><b>Set:</b> پوشه یا مجموعه‌ای برای دسته‌بندی چند Action.</li>
+          <li><b>Record:</b> آغاز ضبط فرمان‌ها.</li>
+          <li><b>Stop:</b> پایان ضبط.</li>
+          <li><b>Play:</b> اجرای Action ضبط‌شده.</li>
+        </ul>
+        <h3>روش ساخت یک Action</h3>
+        <ol>
+          <li>تصویر را در فتوشاپ باز کنید و پنل Actions را از مسیر <b>Window &gt; Actions</b> نمایش دهید.</li>
+          <li>در صورت نیاز یک Set جدید برای دسته‌بندی بسازید.</li>
+          <li>روی گزینه ساخت Action جدید کلیک کنید، نام مناسبی برای آن بنویسید و در صورت نیاز کلید میانبر یا رنگ تعیین کنید.</li>
+          <li>دکمه <b>Record</b> را بزنید؛ از این لحظه فرمان‌ها ضبط می‌شوند.</li>
+          <li>عملیات موردنظر را با ترتیب صحیح روی تصویر انجام دهید؛ مانند تغییر اندازه، تنظیمات و ذخیره‌سازی.</li>
+          <li>پس از پایان مراحل، دکمه <b>Stop</b> را بزنید تا ضبط متوقف شود.</li>
+          <li>برای آزمایش، تصویر دیگری را باز کنید و Action را انتخاب کرده و <b>Play</b> را بزنید.</li>
+        </ol>
+      </div>
+    </details>
+    <div class="callout info"><strong>اجرای Action:</strong> در پنل Actions، مجموعه و Action موردنظر را انتخاب و Play را اجرا کنید. اگر نتیجه مطلوب نبود، مراحل را بررسی و دوباره ضبط کنید.</div>
+    <h3>نکات کاربردی</h3>
+    <ul>
+      <li>Action برای کارهای تکراری و دارای ترتیب ثابت مناسب است.</li>
+      <li>در زمان ضبط، مسیرها و نام فایل‌ها را با دقت انتخاب کنید؛ بعضی فرمان‌ها ممکن است به فایل یا پوشه خاص وابسته باشند.</li>
+      <li>پیش از اجرای دسته‌ای روی تعداد زیادی فایل، Action را روی یک کپی آزمایش کنید.</li>
+      <li>ذخیره Action باعث می‌شود بتوانید آن را در پروژه‌های بعدی نیز اجرا کنید.</li>
+    </ul>
+    <div class="complete">
+      <span class="status">مراحل Record، Stop و Play را به ترتیب به یاد آورید.</span>
+      <button class="done" data-id="s10">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="s11">
+    <h2><span class="num">۱۱</span> جمع‌بندی و تمرین پیشنهادی</h2>
+    <table>
+      <thead><tr><th>نیاز تصویری</th><th>فیلتر یا ابزار مناسب</th></tr></thead>
+      <tbody>
+        <tr><td>نرم‌کردن تصویر یا پس‌زمینه</td><td>Blur / Gaussian Blur</td></tr>
+        <tr><td>ایجاد حس حرکت</td><td>Motion Blur</td></tr>
+        <tr><td>ایجاد زوم یا چرخش شعاعی</td><td>Radial Blur</td></tr>
+        <tr><td>ایجاد عمق میدان</td><td>Lens Blur</td></tr>
+        <tr><td>کاهش نویز سطح</td><td>Surface Blur</td></tr>
+        <tr><td>محو هوشمند با حفظ لبه‌ها</td><td>Smart Blur</td></tr>
+        <tr><td>واضح‌کردن لبه‌ها</td><td>Sharpen / Sharpen Edges</td></tr>
+        <tr><td>واضح‌سازی حرفه‌ای تصویر</td><td>UnSharp Mask</td></tr>
+        <tr><td>تغییر فرم اجزای تصویر</td><td>Liquify</td></tr>
+        <tr><td>اعوجاج و پیچاندن</td><td>Distort / Twirl / Shear</td></tr>
+        <tr><td>موزاییکی‌کردن یا نقطه‌چینی</td><td>Pixelate / Mosaic / Pointillize</td></tr>
+        <tr><td>جلوه‌های هنری و بافتی</td><td>Stylize / Emboss / Wind</td></tr>
+        <tr><td>ایجاد جلوه نور لنز</td><td>Render / Lens Flare</td></tr>
+        <tr><td>نورپردازی تصویر</td><td>Render / Lighting Effects</td></tr>
+        <tr><td>تکرار خودکار چند مرحله</td><td>Action</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><strong>تمرین کارگاهی:</strong> یک تصویر را باز کنید؛ از آن یک نسخه کپی بگیرید. روی نسخه اول Gaussian Blur و روی نسخه دوم UnSharp Mask را با شدت کم آزمایش کنید. سپس یک Action بسازید که اندازه تصویر را تغییر دهد و آن را ذخیره کند. در پایان Action را روی یک تصویر دیگر اجرا کنید.</div>
+    <div class="complete">
+      <span class="status">اگر می‌توانید فیلتر مناسب هر نیاز را انتخاب کنید، آماده آزمون هستید.</span>
+      <button class="done" data-id="s11">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  <section class="station" id="quiz">
+    <h2><span class="num">۱۲</span> خودارزیابی کوتاه (۱۰ پرسش بله / خیر)</h2>
+    <p>نام خود را وارد کنید. پس از پاسخ به پرسش‌ها، بازخورد هر سؤال و نمره نهایی نمایش داده می‌شود. گزارش را می‌توانید کپی کنید و برای معلم بفرستید.</p>
+    <label for="student">نام و نام خانوادگی دانش‌آموز</label><br>
+    <input id="student" type="text" placeholder="نام خود را بنویسید" autocomplete="name">
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="grade">ثبت پاسخ‌ها و مشاهده نتیجه</button>
+      <button class="secondary" id="reset">پاک‌کردن پاسخ‌ها</button>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="actions" id="reportActions" style="display:none">
+      <button class="primary" id="copy">کپی گزارش برای ارسال به معلم</button>
+      <button class="secondary" onclick="window.print()">چاپ گزارش / درس‌نامه</button>
+    </div>
+    <div class="complete">
+      <span class="status">با پاسخ به ۱۰ سؤال، یادگیری خود را بررسی کنید.</span>
+      <button class="done" data-id="s12">○ مطالعه کردم</button>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<div class="footer">درس تولید محتوای الکترونیکی · پایه یازدهم · واحد کار یازدهم: استفاده از فیلترها و Actionها</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var keys = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];
+  var storeKey = 'filter_action_y11_progress_v3';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch(e) { saved = {}; }
+
+  var buttons = document.querySelectorAll('.done');
+  var progressStudy = document.getElementById('progressStudy');
+  var countEls = document.querySelectorAll('.doneCount');
+
+  function updateStudy(){
+    var count = 0;
+    buttons.forEach(function(b){
+      var yes = !!saved[b.dataset.id];
+      b.setAttribute('aria-pressed', String(yes));
+      b.textContent = yes ? '✓ مطالعه شد' : '○ مطالعه کردم';
+      if (yes) count++;
+    });
+    countEls.forEach(function(el){ el.textContent = count.toLocaleString('fa-IR'); });
+    if (progressStudy) progressStudy.style.width = (count / keys.length * 100) + '%';
+  }
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.dataset.id;
+      saved[k] = !saved[k];
+      try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch(e){}
+      updateStudy();
+    });
+  });
+  updateStudy();
+
+  /* Build mobile nav from desktop nav */
+  var navDesktop = document.getElementById('navDesktop');
+  var navMobile = document.getElementById('navMobile');
+  if (navDesktop && navMobile) {
+    navMobile.innerHTML = navDesktop.innerHTML;
+  }
+
+  /* Drawer */
+  var menuBtn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('drawer');
+  var backdrop = document.getElementById('drawerBackdrop');
+  var closeDrawer = document.getElementById('closeDrawer');
+  function openDrawer(){
+    drawer.classList.add('show'); backdrop.classList.add('show');
+    setTimeout(function(){ backdrop.style.opacity = '1'; }, 10);
+  }
+  function hideDrawer(){
+    drawer.classList.remove('show'); backdrop.style.opacity = '0';
+    setTimeout(function(){ backdrop.classList.remove('show'); }, 250);
+  }
+  if (menuBtn) menuBtn.addEventListener('click', openDrawer);
+  if (closeDrawer) closeDrawer.addEventListener('click', hideDrawer);
+  if (backdrop) backdrop.addEventListener('click', hideDrawer);
+  if (navMobile) navMobile.addEventListener('click', function(e){
+    if (e.target.tagName === 'A') hideDrawer();
+  });
+
+  /* Scroll progress */
+  var progressScroll = document.getElementById('progressScroll');
+  function updateScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    if (progressScroll) progressScroll.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateScroll, {passive:true});
+  window.addEventListener('resize', updateScroll);
+  updateScroll();
+
+  /* Active nav on scroll (desktop) */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#navDesktop a'));
+  if ('IntersectionObserver' in window && navLinks.length) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          navLinks.forEach(function(a){
+            a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+          });
+        }
+      });
+    }, {rootMargin: '-20% 0px -65% 0px'});
+    document.querySelectorAll('.station').forEach(function(s){ obs.observe(s); });
+  }
+
+  /* Quiz */
+  var qs = [
+    ['فیلترها فقط روی تمام تصویر اعمال می‌شوند و نمی‌توان آن‌ها را روی بخش انتخاب‌شده اجرا کرد.', false, 'فیلترها می‌توانند روی کل تصویر یا بخش انتخاب‌شده اعمال شوند.'],
+    ['Smart Filter امکان ویرایش یا حذف فیلتر اعمال‌شده را فراهم می‌کند.', true, 'در حالت Smart Object فیلتر به‌صورت قابل ویرایش باقی می‌ماند.'],
+    ['Forward Warp Tool در Liquify پیکسل‌ها را در جهت حرکت قلم‌مو جابه‌جا می‌کند.', true, 'این ابزار برای کشیدن و تغییر فرم ناحیه استفاده می‌شود.'],
+    ['Freeze Mask Tool ناحیه‌ای را برای محافظت در برابر تغییرات Liquify مشخص می‌کند.', true, 'Freeze ناحیه را محافظت و Thaw آن را آزاد می‌کند.'],
+    ['Motion Blur برای شبیه‌سازی حرکت در یک جهت کاربرد دارد.', true, 'زاویه و فاصله در نتیجه Motion Blur مؤثرند.'],
+    ['UnSharp Mask یکی از فیلترهای گروه واضح‌کننده است.', true, 'این فیلتر با افزایش کنتراست موضعی لبه‌ها وضوح را بیشتر می‌کند.'],
+    ['Mosaic از گروه Pixelate است و تصویر را به خانه‌های کاشی‌مانند تبدیل می‌کند.', true, 'Mosaic تصویر را به بلوک‌ها یا کاشی‌ها تقسیم می‌کند.'],
+    ['Lens Flare برای ایجاد بازتاب و درخشش نور لنز استفاده می‌شود.', true, 'Lens Flare در گروه Render قرار دارد.'],
+    ['Action مجموعه‌ای از فرمان‌های ضبط‌شده است که می‌توان دوباره اجرا کرد.', true, 'Record برای ضبط، Stop برای پایان و Play برای اجراست.'],
+    ['برای ساخت Action ابتدا Play را می‌زنیم و سپس عملیات را ضبط می‌کنیم.', false, 'ابتدا Action جدید می‌سازیم و Record را می‌زنیم؛ پس از عملیات Stop و برای اجرا Play را انتخاب می‌کنیم.']
+  ];
+
+  var qbox = document.getElementById('questions');
+  qs.forEach(function(q, i){
+    var d = document.createElement('div');
+    d.className = 'quiz-q';
+    d.innerHTML =
+      '<p>' + (i+1).toLocaleString('fa-IR') + '. ' + q[0] + '</p>' +
+      '<div class="choices">' +
+        '<label><input type="radio" name="q'+i+'" value="yes"> بله</label>' +
+        '<label><input type="radio" name="q'+i+'" value="no"> خیر</label>' +
+      '</div>' +
+      '<div class="feedback" id="fb'+i+'">برای دریافت بازخورد پاسخ دهید.</div>';
+    qbox.appendChild(d);
+    d.querySelectorAll('input').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        var val = inp.value === 'yes';
+        var correct = val === q[1];
+        var fb = document.getElementById('fb' + i);
+        fb.className = 'feedback ' + (correct ? 'ok' : 'no');
+        fb.textContent = (correct ? '✓ درست است. ' : '✗ نیاز به مرور دارد. ') + q[2];
+      });
+    });
+  });
+
+  var report = '';
+  document.getElementById('grade').addEventListener('click', function(){
+    var nameEl = document.getElementById('student');
+    var name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); alert('لطفاً نام دانش‌آموز را وارد کنید.'); return; }
+
+    var score = 0, answered = 0;
+    qs.forEach(function(q, i){
+      var el = document.querySelector('input[name="q' + i + '"]:checked');
+      if (el) {
+        answered++;
+        if ((el.value === 'yes') === q[1]) score++;
+      }
+    });
+    if (answered < 10) {
+      alert('لطفاً به هر ۱۰ سؤال پاسخ دهید. پاسخ‌داده‌شده: ' + answered + ' از ۱۰');
+      return;
+    }
+
+    var pct = score * 10;
+    var msg;
+    if (score >= 9) msg = 'عالی! تسلط بسیار خوبی دارید.';
+    else if (score >= 7) msg = 'خوب است؛ چند نکته را دوباره مرور کنید.';
+    else if (score >= 5) msg = 'در حد متوسط؛ ایستگاه‌های مربوط را دوباره بخوانید.';
+    else msg = 'بهتر است درس‌نامه را دوباره مطالعه و سپس آزمون را تکرار کنید.';
+
+    report = 'گزارش خودارزیابی درس تولید محتوای الکترونیکی – پایه یازدهم\n' +
+      'نام دانش‌آموز: ' + name + '\n' +
+      'موضوع: فیلترها و Action\n' +
+      'نمره: ' + score + ' از ۱۰ (' + pct + '٪)\n' +
+      'بازخورد: ' + msg + '\n';
+
+    var out = document.getElementById('result');
+    out.style.display = 'block';
+    out.innerHTML =
+      '<strong>' + name + '، نتیجه شما: ' + score.toLocaleString('fa-IR') + ' از ۱۰</strong>' +
+      '<p>' + msg + '</p>' +
+      '<p>درصد پاسخ‌های درست: ' + pct.toLocaleString('fa-IR') + '٪</p>' +
+      '<p>گزارش را کپی کنید و برای معلم ارسال کنید.</p>';
+    document.getElementById('reportActions').style.display = 'flex';
+  });
+
+  document.getElementById('copy').addEventListener('click', function(){
+    if (!report) { alert('ابتدا پاسخ‌ها را ثبت کنید.'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(report).then(function(){
+        alert('گزارش کپی شد. اکنون می‌توانید آن را برای معلم ارسال کنید.');
+      }).catch(function(){ fallbackCopy(report); });
+    } else { fallbackCopy(report); }
+  });
+
+  function fallbackCopy(text){
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly','');
+    t.style.position = 'fixed'; t.style.right = '-9999px';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); alert('گزارش کپی شد.'); }
+    catch(e) { alert('کپی خودکار ممکن نشد؛ لطفاً متن گزارش را دستی انتخاب و کپی کنید.'); }
+    document.body.removeChild(t);
+  }
+
+  document.getElementById('reset').addEventListener('click', function(){
+    document.querySelectorAll('#questions input').forEach(function(x){ x.checked = false; });
+    qs.forEach(function(q, i){
+      var f = document.getElementById('fb' + i);
+      f.className = 'feedback';
+      f.textContent = 'برای دریافت بازخورد پاسخ دهید.';
+    });
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('reportActions').style.display = 'none';
+    report = '';
+  });
+
+})();
+</script>
+</body>
+</html>
